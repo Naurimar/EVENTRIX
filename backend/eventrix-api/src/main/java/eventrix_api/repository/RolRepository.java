@@ -3,6 +3,10 @@ package eventrix_api.repository;
 import eventrix_api.model.Rol;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface RolRepository extends JpaRepository<Rol, Long> {
+import java.util.Optional;
+
+public interface RolRepository extends JpaRepository<Rol, Integer> {
+
+    Optional<Rol> findByNombreIgnoreCase(String nombre);
 
 }
