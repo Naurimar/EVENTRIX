@@ -55,6 +55,13 @@
             <scope>runtime</scope>
         </dependency>
 
+        <!-- Verificacion oficial de tokens de Google -->
+        <dependency>
+            <groupId>com.google.api-client</groupId>
+            <artifactId>google-api-client</artifactId>
+            <version>2.9.2</version>
+        </dependency>
+
         <!-- Lombok -->
         <dependency>
             <groupId>org.projectlombok</groupId>
@@ -69,7 +76,7 @@
             <version>0.13.0</version>
         </dependency>
 
-        <!-- JWT: implementación -->
+        <!-- JWT: implementaciÃ³n -->
         <dependency>
             <groupId>io.jsonwebtoken</groupId>
             <artifactId>jjwt-impl</artifactId>
@@ -85,12 +92,6 @@
             <scope>runtime</scope>
         </dependency>
 
-        <!-- Verificación oficial de tokens de Google -->
-        <dependency>
-            <groupId>com.google.api-client</groupId>
-            <artifactId>google-api-client</artifactId>
-            <version>2.9.2</version>
-        </dependency>
         <!-- Dependencias de pruebas -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
