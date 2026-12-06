@@ -10,4 +10,8 @@ public interface PerfilProveedorRepository extends JpaRepository<PerfilProveedor
     Optional<PerfilProveedor> findByUsuario_Id(Integer idUsuario);
 
     boolean existsByUsuario_Id(Integer idUsuario);
+
+    java.util.List<PerfilProveedor> findAllByEstadoVerificacionOrderByIdAsc(
+            PerfilProveedor.EstadoVerificacion estadoVerificacion
+    );
 }
