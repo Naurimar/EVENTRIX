@@ -1,0 +1,329 @@
+﻿{
+    "fecha":  "2026-12-05 23:45:30",
+    "url":  "http://localhost:8080",
+    "total":  40,
+    "aprobadas":  40,
+    "fallidas":  0,
+    "pruebas":  [
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Inicio de sesión válido (admin)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  3849
+                    },
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Inicio de sesión válido (cliente)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  177
+                    },
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Inicio de sesión válido (proveedor)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  169
+                    },
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Clave incorrecta es rechazada",
+                        "esperado":  "400/401/403",
+                        "obtenido":  "401",
+                        "resultado":  "APROBADA",
+                        "ms":  374
+                    },
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Credenciales vacías son rechazadas",
+                        "esperado":  "400/401",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  166
+                    },
+                    {
+                        "id":  "SEC-002",
+                        "caso":  "Inyección SQL en el inicio de sesión no autentica",
+                        "esperado":  "400/401/403",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  19
+                    },
+                    {
+                        "id":  "SEC-001",
+                        "caso":  "Ruta protegida sin token responde 401/403",
+                        "esperado":  "401/403",
+                        "obtenido":  "401",
+                        "resultado":  "APROBADA",
+                        "ms":  59
+                    },
+                    {
+                        "id":  "SEC-001",
+                        "caso":  "Token falso es rechazado",
+                        "esperado":  "401/403",
+                        "obtenido":  "401",
+                        "resultado":  "APROBADA",
+                        "ms":  108
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Cliente NO accede al listado de clientes (solo administrador)",
+                        "esperado":  "403",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  194
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Cliente NO accede a reportes (solo administrador)",
+                        "esperado":  "403",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  27
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Proveedor NO accede al listado de clientes (solo administrador)",
+                        "esperado":  "403",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  21
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Proveedor NO accede a reportes (solo administrador)",
+                        "esperado":  "403",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  24
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Proveedor NO crea eventos",
+                        "esperado":  "403",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  67
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Proveedor accede a sus servicios",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  106
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Administrador accede al listado de clientes",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  155
+                    },
+                    {
+                        "id":  "CP-002",
+                        "caso":  "Administrador accede a reportes",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  2461
+                    },
+                    {
+                        "id":  "CP-008",
+                        "caso":  "Administrador accede a tesorería (movimientos)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  582
+                    },
+                    {
+                        "id":  "CP-008",
+                        "caso":  "Administrador accede a comisiones",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  225
+                    },
+                    {
+                        "id":  "CP-004",
+                        "caso":  "Crear evento tipo Boda",
+                        "esperado":  "201",
+                        "obtenido":  "201",
+                        "resultado":  "APROBADA",
+                        "ms":  2136
+                    },
+                    {
+                        "id":  "CP-004",
+                        "caso":  "Crear evento tipo Cumpleaños",
+                        "esperado":  "201",
+                        "obtenido":  "201",
+                        "resultado":  "APROBADA",
+                        "ms":  131
+                    },
+                    {
+                        "id":  "CP-004",
+                        "caso":  "Crear evento tipo Quinceañeros",
+                        "esperado":  "201",
+                        "obtenido":  "201",
+                        "resultado":  "APROBADA",
+                        "ms":  65
+                    },
+                    {
+                        "id":  "CP-004",
+                        "caso":  "Tipo \"Evento corporativo\" es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  43
+                    },
+                    {
+                        "id":  "CP-005",
+                        "caso":  "Fecha pasada es rechazada",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  32
+                    },
+                    {
+                        "id":  "CP-005",
+                        "caso":  "Sin fecha es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  33
+                    },
+                    {
+                        "id":  "CP-005",
+                        "caso":  "Nombre vacío es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  68
+                    },
+                    {
+                        "id":  "CP-005",
+                        "caso":  "Presupuesto negativo es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  28
+                    },
+                    {
+                        "id":  "SEC-003",
+                        "caso":  "Script (XSS) en el nombre es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  31
+                    },
+                    {
+                        "id":  "SEC-002",
+                        "caso":  "Inyección SQL en el nombre es rechazada",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  36
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Cliente lista sus eventos",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  124
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Cliente consulta un evento propio",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  62
+                    },
+                    {
+                        "id":  "SEC-004",
+                        "caso":  "Proveedor NO lee el evento de un cliente",
+                        "esperado":  "403/404",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  31
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Notificaciones del cliente",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  145
+                    },
+                    {
+                        "id":  "CP-006",
+                        "caso":  "Catálogo de servicios visible al cliente",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  61
+                    },
+                    {
+                        "id":  "CP-006",
+                        "caso":  "Solicitudes del cliente (mis eventos)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  99
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Eliminar evento de prueba 15",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  168
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Eliminar evento de prueba 16",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  55
+                    },
+                    {
+                        "id":  "CP-003",
+                        "caso":  "Eliminar evento de prueba 17",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  55
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "Proveedor ve solicitudes recibidas",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  50
+                    },
+                    {
+                        "id":  "PERF-001",
+                        "caso":  "Catálogo: 10 consultas, percentil 95 menor a 2000 ms",
+                        "esperado":  "\u003c 2000 ms",
+                        "obtenido":  "44 ms",
+                        "resultado":  "APROBADA",
+                        "ms":  44
+                    },
+                    {
+                        "id":  "PERF-002",
+                        "caso":  "Estado del servicio responde en menos de 1000 ms",
+                        "esperado":  "\u003c 1000 ms",
+                        "obtenido":  "71 ms",
+                        "resultado":  "APROBADA",
+                        "ms":  71
+                    }
+                ]
+}
