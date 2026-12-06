@@ -1,0 +1,1557 @@
+/* ==========================================================
+   EVENTRIX — Diseño del panel (menú lateral + cabecera + inicio)
+   Modo claro y oscuro (data-tema). Solo presentación.
+   ========================================================== */
+
+.evx-shell {
+  --e-fondo: #f1e7fa;
+  --e-fondo-2: #f8f2fd;
+  --e-tarjeta: #ffffff;
+  --e-borde: #e8daf4;
+  --e-texto: #2a1340;
+  --e-suave: #7c6b8d;
+  --e-prim: #7b1fa2;
+  --e-prim-2: #a23cc6;
+  --e-lila: #f1e3fa;
+  --e-oro: #f0c24b;
+  --e-oro-2: #d9a21b;
+  --e-sombra: 0 10px 28px rgba(80, 20, 120, 0.09);
+  --e-ok-bg: #e6d3f6;
+  --e-ok: #5b1d8e;
+  --e-pend-bg: #fbe9b5;
+  --e-pend: #8a5f00;
+  --e-mal-bg: #fadadd;
+  --e-mal: #a32635;
+
+  display: grid;
+  grid-template-columns: 232px minmax(0, 1fr);
+  min-height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgba(214, 170, 240, 0.35),
+      transparent 38%
+    ),
+    linear-gradient(160deg, var(--e-fondo-2), var(--e-fondo));
+  color: var(--e-texto);
+}
+
+.evx-shell[data-tema="oscuro"] {
+  --e-fondo: #1b0830;
+  --e-fondo-2: #240d3c;
+  --e-tarjeta: #33105a;
+  --e-borde: rgba(255, 255, 255, 0.1);
+  --e-texto: #f6ecfd;
+  --e-suave: #c3a8da;
+  --e-lila: rgba(255, 255, 255, 0.08);
+  --e-sombra: 0 12px 30px rgba(0, 0, 0, 0.35);
+  --e-ok-bg: #7b35b0;
+  --e-ok: #ffffff;
+  --e-pend-bg: #f0c24b;
+  --e-pend: #3b2500;
+  --e-mal-bg: #8c2a3d;
+  --e-mal: #ffe3e7;
+  background:
+    radial-gradient(
+      ellipse at 85% 0%,
+      rgba(150, 70, 210, 0.3),
+      transparent 40%
+    ),
+    linear-gradient(160deg, #1b0830, #2a0f47);
+}
+
+/* ---------- MENÚ LATERAL ---------- */
+.evx-sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 14px 0;
+  background: linear-gradient(180deg, #2e0a4d 0%, #240740 55%, #1b052f 100%);
+  border-right: 1px solid rgba(240, 194, 75, 0.22);
+  overflow: hidden;
+  z-index: 5;
+}
+.evx-marca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 6px 22px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+}
+.evx-marca-logo {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+.evx-marca-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.evx-marca-texto strong {
+  display: block;
+  color: #fff;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: 0.8px;
+  line-height: 1.05;
+}
+.evx-marca-texto small {
+  display: block;
+  margin-top: 2px;
+  color: #d9b9f0;
+  font-size: 11px;
+}
+
+.evx-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  padding-bottom: 150px;
+  scrollbar-width: none;
+}
+.evx-nav::-webkit-scrollbar {
+  display: none;
+}
+.evx-nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 12px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: #ebddf6;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  transition:
+    background 0.18s,
+    color 0.18s;
+}
+.evx-nav-item:hover {
+  background: rgba(255, 255, 255, 0.09);
+  color: #fff;
+}
+.evx-nav-item.activo {
+  color: #fff;
+  font-weight: 600;
+  background: linear-gradient(
+    135deg,
+    rgba(190, 120, 235, 0.55),
+    rgba(140, 60, 200, 0.55)
+  );
+  box-shadow:
+    inset 0 1px rgba(255, 255, 255, 0.25),
+    0 6px 16px rgba(120, 40, 170, 0.35);
+}
+.evx-sidebar-onda {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 150px;
+  pointer-events: none;
+}
+
+/* ---------- ZONA PRINCIPAL ---------- */
+.evx-principal {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.evx-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 14px clamp(16px, 2.4vw, 34px);
+  background: color-mix(in srgb, var(--e-fondo-2) 82%, transparent);
+  backdrop-filter: blur(10px);
+}
+.evx-buscador {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 440px);
+  height: 44px;
+  padding: 0 18px;
+  border: 1px solid var(--e-borde);
+  border-radius: 999px;
+  background: var(--e-tarjeta);
+  color: var(--e-suave);
+  box-shadow: 0 4px 14px rgba(80, 20, 120, 0.06);
+}
+.evx-buscador input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--e-texto);
+  font-size: 14px;
+}
+.evx-buscador input::placeholder {
+  color: var(--e-suave);
+}
+
+.evx-topbar-derecha {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.evx-tema {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: #3a1160;
+  border: 1px solid rgba(240, 194, 75, 0.45);
+}
+.evx-tema button {
+  width: 30px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: #d9b9f0;
+  cursor: pointer;
+}
+.evx-tema button.activo {
+  background: linear-gradient(135deg, #f7d774, #d9a21b);
+  color: #3b1f00;
+}
+
+.evx-campana {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--e-texto);
+  cursor: pointer;
+}
+.evx-campana:hover {
+  background: var(--e-lila);
+}
+.evx-campana-punto {
+  position: absolute;
+  top: 3px;
+  right: 2px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #f05a28;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+}
+.evx-divisor {
+  width: 1px;
+  height: 30px;
+  background: var(--e-borde);
+}
+.evx-perfil {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--e-texto);
+}
+.evx-avatar {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5e1b8c, #8e2db8);
+  color: #fff;
+}
+.evx-perfil-datos strong {
+  display: block;
+  font-size: 14px;
+  line-height: 1.2;
+}
+.evx-perfil-datos small {
+  color: var(--e-suave);
+  font-size: 12px;
+}
+.evx-salir {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--e-borde);
+  border-radius: 12px;
+  background: var(--e-tarjeta);
+  color: var(--e-texto);
+  cursor: pointer;
+}
+.evx-salir:hover {
+  background: var(--e-lila);
+}
+
+.panel-admin.evx-shell .panel-notificaciones-menu {
+  right: 0;
+  left: auto;
+  color: #2a1340;
+}
+
+.panel-admin.evx-shell .evx-contenido {
+  max-width: 1480px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 6px clamp(16px, 2.4vw, 34px) 44px;
+}
+
+/* ---------- INICIO ---------- */
+.evx-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.evx-banner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  overflow: hidden;
+  min-height: 116px;
+  padding: 22px 28px;
+  border-radius: 18px;
+  background: linear-gradient(100deg, #4b0f73 0%, #5b1688 55%, #4a1170 100%);
+  color: #fff;
+  box-shadow: var(--e-sombra);
+}
+.evx-banner-icono {
+  position: relative;
+  z-index: 2;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(240, 194, 75, 0.6);
+  color: var(--e-oro);
+}
+.evx-banner-texto {
+  position: relative;
+  z-index: 2;
+}
+.evx-banner-texto h1 {
+  margin: 0 0 6px;
+  font-size: clamp(21px, 2.3vw, 29px);
+  font-weight: 800;
+  color: #fff;
+}
+.evx-banner-texto p {
+  margin: 0;
+  color: #ebddf6;
+  font-size: 15px;
+}
+.evx-banner-imagen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  background-size: cover;
+  background-position: center;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 60%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 60%);
+  opacity: 0.9;
+}
+.evx-banner::after {
+  content: "";
+  position: absolute;
+  left: 30%;
+  right: 0;
+  bottom: -2px;
+  height: 46px;
+  background: radial-gradient(
+    120% 100% at 30% 120%,
+    transparent 55%,
+    rgba(240, 194, 75, 0.85) 56%,
+    transparent 60%
+  );
+  pointer-events: none;
+}
+
+.evx-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 18px;
+}
+.evx-stat {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  padding: 18px;
+  border: 1px solid var(--e-borde);
+  border-radius: 16px;
+  background: var(--e-tarjeta);
+  box-shadow: var(--e-sombra);
+  text-align: left;
+  cursor: pointer;
+  color: var(--e-texto);
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s;
+}
+.evx-stat:hover {
+  transform: translateY(-3px);
+}
+.evx-stat::after {
+  content: "";
+  position: absolute;
+  right: -10px;
+  bottom: 6px;
+  width: 120px;
+  height: 40px;
+  opacity: 0.55;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M0 36 C25 34 40 8 65 18 S100 8 120 2' fill='none' stroke='%23B58AD8' stroke-width='2'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+}
+.evx-stat-icono {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #5a1788, #8e2db8);
+  color: #fff;
+  box-shadow: 0 8px 18px rgba(110, 30, 160, 0.3);
+}
+.evx-stat-datos {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.evx-stat-datos small {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--e-texto);
+}
+.evx-stat-datos strong {
+  font-size: 34px;
+  line-height: 1.1;
+  font-weight: 800;
+}
+.evx-stat-datos em {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f9d55;
+}
+.evx-stat-datos em.baja {
+  color: #d0364b;
+}
+.evx-stat-datos em:not(:has(svg)) {
+  color: var(--e-suave);
+  font-weight: 500;
+}
+
+.evx-doble {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 18px;
+}
+.evx-panel {
+  padding: 20px 22px;
+  border: 1px solid var(--e-borde);
+  border-radius: 16px;
+  background: var(--e-tarjeta);
+  box-shadow: var(--e-sombra);
+}
+.evx-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.evx-panel h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 19px;
+  font-weight: 700;
+  color: var(--e-texto);
+}
+.evx-panel-icono {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--e-lila);
+  color: var(--e-prim);
+}
+.evx-shell[data-tema="oscuro"] .evx-panel-icono {
+  color: #e4c5f7;
+}
+.evx-panel > header > button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--e-prim);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.evx-shell[data-tema="oscuro"] .evx-panel > header > button {
+  color: var(--e-oro);
+}
+.evx-vacio {
+  margin: 24px 0;
+  text-align: center;
+  color: var(--e-suave);
+  font-size: 14px;
+}
+
+.evx-linea {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+}
+.evx-linea li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--e-borde);
+  position: relative;
+}
+.evx-linea li:last-child {
+  border-bottom: 0;
+}
+.evx-linea-icono {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--e-lila);
+  color: var(--e-prim);
+}
+.evx-shell[data-tema="oscuro"] .evx-linea-icono {
+  color: #e4c5f7;
+}
+.evx-linea strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.evx-linea small {
+  color: var(--e-suave);
+  font-size: 12px;
+}
+
+.evx-eventos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.evx-eventos li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--e-borde);
+}
+.evx-eventos li:last-child {
+  border-bottom: 0;
+}
+.evx-evento-miniatura {
+  width: 78px;
+  height: 56px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #5a1788, #b44fd0);
+  color: #ffe9a8;
+}
+.evx-evento-info {
+  flex: 1;
+  min-width: 0;
+}
+.evx-evento-info strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.evx-evento-info small {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+  margin-top: 4px;
+  color: var(--e-suave);
+  font-size: 12px;
+}
+.evx-evento-info small svg:not(:first-child) {
+  margin-left: 8px;
+}
+.evx-mas {
+  color: var(--e-suave);
+  flex-shrink: 0;
+}
+
+.evx-pildora {
+  padding: 5px 13px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.evx-pildora.ok {
+  background: var(--e-ok-bg);
+  color: var(--e-ok);
+}
+.evx-pildora.pend {
+  background: var(--e-pend-bg);
+  color: var(--e-pend);
+}
+.evx-pildora.mal {
+  background: var(--e-mal-bg);
+  color: var(--e-mal);
+}
+
+/* ==========================================================
+   MÓDULOS (Eventos, Reservas, Proveedores, etc.)
+   Capa común para que se vean como el diseño nuevo.
+   ========================================================== */
+.evx-shell .evx-contenido h1,
+.evx-shell .evx-contenido h2,
+.evx-shell .evx-contenido h3 {
+  color: var(--e-texto);
+}
+
+.evx-shell .evx-contenido table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--e-tarjeta);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.evx-shell .evx-contenido thead th {
+  padding: 13px 14px;
+  text-align: left;
+  font-size: 13px;
+  font-weight: 700;
+  background: var(--e-lila);
+  color: var(--e-texto);
+  border-bottom: 1px solid var(--e-borde);
+  text-transform: none;
+  letter-spacing: 0;
+}
+.evx-shell .evx-contenido tbody td {
+  padding: 13px 14px;
+  font-size: 14px;
+  color: var(--e-texto);
+  border-bottom: 1px solid var(--e-borde);
+}
+.evx-shell .evx-contenido tbody tr:last-child td {
+  border-bottom: 0;
+}
+.evx-shell .evx-contenido tbody tr:hover td {
+  background: color-mix(in srgb, var(--e-lila) 55%, transparent);
+}
+
+.evx-shell .evx-contenido input:not([type="checkbox"]):not([type="radio"]),
+.evx-shell .evx-contenido select,
+.evx-shell .evx-contenido textarea {
+  border: 1px solid var(--e-borde);
+  border-radius: 12px;
+  background: var(--e-tarjeta);
+  color: var(--e-texto);
+}
+.evx-shell .evx-contenido input:focus,
+.evx-shell .evx-contenido select:focus,
+.evx-shell .evx-contenido textarea:focus {
+  outline: 0;
+  border-color: var(--e-prim-2);
+  box-shadow: 0 0 0 3px rgba(162, 60, 198, 0.18);
+}
+
+/* tarjetas y paneles de cada módulo */
+.evx-shell
+  .evx-contenido
+  :is(
+    .evento-card,
+    .espacio-card,
+    .proveedor-card,
+    .invitado-card,
+    .cliente-card,
+    .reporte-panel,
+    .reporte-indicator-card,
+    .reservas-table-container,
+    .invitados-panel,
+    .proveedores-panel,
+    .spa-panel
+  ) {
+  background: var(--e-tarjeta);
+  border: 1px solid var(--e-borde);
+  border-radius: 16px;
+  box-shadow: var(--e-sombra);
+  color: var(--e-texto);
+}
+
+/* botones principales en dorado, como "Nueva reserva" */
+.evx-shell
+  .evx-contenido
+  :is(
+    .eventos-nuevo,
+    .espacios-nuevo,
+    .clientes-nuevo,
+    .reservas-primary-button,
+    .pagos-boton-principal,
+    .invitados-btn-principal,
+    .invitados-btn-guardar,
+    .proveedores-btn-guardar,
+    .spa-boton-principal,
+    .reporte-pdf-button
+  ) {
+  background: linear-gradient(135deg, #f7d774, #e3a91f);
+  color: #3b1f00;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(217, 162, 27, 0.35);
+}
+.evx-shell
+  .evx-contenido
+  :is(
+    .reservas-secondary-button,
+    .pagos-boton-secundario,
+    .invitados-btn-secundario,
+    .invitados-btn-cancelar,
+    .proveedores-btn-cancelar,
+    .spa-boton-secundario,
+    .reporte-refresh-button
+  ) {
+  background: var(--e-tarjeta);
+  color: var(--e-prim);
+  border: 1px solid var(--e-borde);
+  border-radius: 10px;
+  font-weight: 600;
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .reservas-secondary-button,
+    .pagos-boton-secundario,
+    .invitados-btn-secundario,
+    .invitados-btn-cancelar,
+    .proveedores-btn-cancelar,
+    .spa-boton-secundario,
+    .reporte-refresh-button
+  ) {
+  color: #f6ecfd;
+}
+
+/* ---------- REPORTES (diseño nuevo) ---------- */
+.rpt {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.rpt-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.rpt-cabecera h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+}
+.rpt-cabecera h2 svg {
+  color: var(--e-prim);
+}
+.rpt-cabecera p {
+  margin: 4px 0 0 44px;
+  color: var(--e-suave);
+  font-size: 14px;
+}
+.rpt-acciones {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.rpt-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--e-borde);
+  border-radius: 12px;
+  background: var(--e-tarjeta);
+  color: var(--e-texto);
+  font-weight: 600;
+  font-size: 14px;
+  cursor: pointer;
+}
+.rpt-btn.oro {
+  background: linear-gradient(135deg, #f7d774, #e3a91f);
+  border: 0;
+  color: #3b1f00;
+  font-weight: 700;
+  box-shadow: 0 6px 14px rgba(217, 162, 27, 0.35);
+}
+.rpt-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.rpt-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}
+.rpt-kpi {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  overflow: hidden;
+  padding: 18px;
+  border-radius: 16px;
+  color: #fff;
+  background: linear-gradient(135deg, #4a0f72, #6a1b99);
+  box-shadow: var(--e-sombra);
+}
+.rpt-kpi::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: 8px;
+  width: 130px;
+  height: 40px;
+  opacity: 0.7;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 40'%3E%3Cpath d='M0 36 C25 34 40 8 65 18 S100 8 120 2' fill='none' stroke='%23F0C24B' stroke-width='2.5'/%3E%3C/svg%3E")
+    no-repeat center / contain;
+}
+.rpt-kpi-icono {
+  width: 50px;
+  height: 50px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(255, 255, 255, 0.14);
+  color: var(--e-oro);
+}
+.rpt-kpi small {
+  display: block;
+  font-size: 14px;
+  color: #ebddf6;
+}
+.rpt-kpi strong {
+  display: block;
+  font-size: 30px;
+  line-height: 1.1;
+  font-weight: 800;
+  color: #fff;
+}
+.rpt-kpi em {
+  font-style: normal;
+  font-size: 12px;
+  color: #bff0d4;
+  font-weight: 600;
+}
+
+.rpt-rejilla {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr 1fr;
+  gap: 16px;
+}
+.rpt-card {
+  padding: 20px;
+  border: 1px solid var(--e-borde);
+  border-radius: 16px;
+  background: var(--e-tarjeta);
+  box-shadow: var(--e-sombra);
+  min-width: 0;
+}
+.rpt-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.rpt-card h3 svg {
+  color: var(--e-prim);
+}
+.rpt-vacio {
+  color: var(--e-suave);
+  font-size: 14px;
+  padding: 18px 0;
+  text-align: center;
+}
+
+.rpt-grafico {
+  width: 100%;
+  height: 190px;
+}
+.rpt-grafico text {
+  fill: var(--e-suave);
+  font-size: 11px;
+}
+.rpt-grafico .linea {
+  fill: none;
+  stroke: #8e2db8;
+  stroke-width: 2.5;
+}
+.rpt-grafico .area {
+  fill: rgba(142, 45, 184, 0.15);
+}
+.rpt-grafico .punto {
+  fill: var(--e-tarjeta);
+  stroke: #8e2db8;
+  stroke-width: 2;
+}
+.rpt-grafico .rejilla {
+  stroke: var(--e-borde);
+  stroke-width: 1;
+}
+
+.rpt-dona-caja {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.rpt-dona {
+  position: relative;
+  width: 138px;
+  height: 138px;
+  flex-shrink: 0;
+}
+.rpt-dona svg {
+  transform: rotate(-90deg);
+}
+.rpt-dona-centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+}
+.rpt-dona-centro strong {
+  font-size: 28px;
+  line-height: 1;
+}
+.rpt-dona-centro small {
+  color: var(--e-suave);
+  font-size: 12px;
+}
+.rpt-leyenda {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 9px;
+  font-size: 13px;
+}
+.rpt-leyenda li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rpt-leyenda i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.rpt-leyenda b {
+  margin-left: auto;
+  padding-left: 10px;
+}
+
+.rpt-prediccion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rpt-prediccion .num {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.rpt-prediccion .num strong {
+  font-size: 40px;
+  font-weight: 800;
+}
+.rpt-prediccion .num span {
+  color: var(--e-suave);
+  font-size: 14px;
+}
+.rpt-prediccion p {
+  margin: 0;
+  color: var(--e-suave);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.rpt-barras {
+  display: flex;
+  align-items: flex-end;
+  gap: 7px;
+  height: 70px;
+  margin-top: 6px;
+}
+.rpt-barras i {
+  flex: 1;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #b44fd0, #6a1b99);
+}
+
+.rpt-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.rpt-lista-item .cab {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+.rpt-lista-item .pista {
+  height: 8px;
+  border-radius: 6px;
+  background: var(--e-lila);
+  overflow: hidden;
+}
+.rpt-lista-item .pista i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #6a1b99, #b44fd0);
+}
+
+.rpt-pie {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--e-suave);
+  font-size: 13px;
+}
+
+/* ==========================================================
+   MENÚ: administrador = vertical siempre; cliente/proveedor = horizontal
+   ========================================================== */
+.evx-burger {
+  display: none;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  place-items: center;
+  border: 1px solid var(--e-borde);
+  border-radius: 12px;
+  background: var(--e-tarjeta);
+  color: var(--e-texto);
+  cursor: pointer;
+}
+.evx-velo {
+  display: none;
+}
+
+/* ----- barra horizontal (cliente y proveedor) ----- */
+.evx-shell.evx-horizontal {
+  display: block;
+}
+.evx-hbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px clamp(14px, 2.4vw, 30px);
+  background: linear-gradient(105deg, #2b073d 0%, #440a60 58%, #35104b 100%);
+  border-bottom: 1px solid rgba(240, 194, 75, 0.42);
+  box-shadow: 0 8px 24px rgba(43, 7, 61, 0.2);
+}
+.evx-hbar .evx-marca {
+  padding: 0;
+  flex-shrink: 0;
+}
+.evx-hnav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.evx-hnav::-webkit-scrollbar {
+  display: none;
+}
+.evx-hnav .evx-nav-item {
+  width: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
+  padding: 8px 9px;
+  font-size: 13px;
+  border-radius: 11px;
+}
+/* En el menú horizontal solo texto (como el diseño): cabe todo sin recortar Inicio */
+@media (min-width: 981px) {
+  .evx-hnav .evx-nav-item > svg {
+    display: none;
+  }
+}
+.evx-hbar .evx-topbar-derecha {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.evx-hbar .evx-campana,
+.evx-hbar .evx-perfil {
+  color: #fff;
+}
+.evx-hbar .evx-perfil-datos small {
+  color: #d9b9f0;
+}
+.evx-hbar .evx-divisor {
+  background: rgba(255, 255, 255, 0.25);
+}
+.evx-hbar .evx-salir {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.evx-hbar .evx-campana:hover,
+.evx-hbar .evx-salir:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.evx-hbar .evx-burger {
+  background: transparent;
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.evx-horizontal .evx-contenido {
+  padding-top: 22px;
+}
+
+/* ----- menú vertical: pantallas medianas = riel de iconos ----- */
+@media (max-width: 1100px) and (min-width: 701px) {
+  .evx-lateral {
+    grid-template-columns: 78px minmax(0, 1fr);
+  }
+  .evx-lateral .evx-sidebar {
+    padding: 18px 8px 0;
+  }
+  .evx-lateral .evx-marca {
+    justify-content: center;
+    padding: 0 0 18px;
+  }
+  .evx-lateral .evx-marca-texto,
+  .evx-lateral .evx-nav-item span {
+    display: none;
+  }
+  .evx-lateral .evx-nav-item {
+    justify-content: center;
+    padding: 14px 0;
+  }
+  .evx-lateral .evx-sidebar-onda {
+    opacity: 0.8;
+  }
+}
+
+/* ----- celular: el menú vertical se abre como cajón ----- */
+@media (max-width: 700px) {
+  .evx-lateral {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evx-lateral .evx-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 264px;
+    height: 100dvh;
+    transform: translateX(-102%);
+    transition: transform 0.25s ease;
+    z-index: 70;
+    box-shadow: 8px 0 30px rgba(0, 0, 0, 0.35);
+  }
+  .evx-lateral .evx-sidebar.abierto {
+    transform: none;
+  }
+  .evx-velo {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    background: rgba(12, 0, 28, 0.55);
+  }
+  .evx-lateral .evx-burger {
+    display: grid;
+  }
+}
+
+/* ----- barra horizontal en pantallas chicas: se pliega en un menú ----- */
+@media (max-width: 1000px) {
+  .evx-hbar {
+    flex-wrap: wrap;
+  }
+  .evx-hbar .evx-burger {
+    display: grid;
+  }
+  .evx-hbar .evx-hnav {
+    display: none;
+    order: 10;
+    flex-basis: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: visible;
+    padding: 8px 0 4px;
+  }
+  .evx-hbar .evx-hnav.abierto {
+    display: flex;
+  }
+  .evx-hnav .evx-nav-item {
+    width: 100%;
+  }
+  .evx-hbar .evx-perfil-datos,
+  .evx-hbar .evx-divisor {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .evx-doble,
+  .rpt-rejilla {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .evx-topbar {
+    gap: 10px;
+    padding: 10px 14px;
+  }
+  .evx-topbar .evx-buscador {
+    flex: 1;
+    min-width: 0;
+  }
+  .evx-topbar-derecha {
+    gap: 8px;
+  }
+  .evx-topbar .evx-perfil-datos,
+  .evx-topbar .evx-divisor,
+  .evx-topbar .evx-perfil > svg:last-child {
+    display: none;
+  }
+  .evx-banner {
+    padding: 18px;
+  }
+  .evx-banner-icono {
+    display: none;
+  }
+  .evx-banner-imagen {
+    opacity: 0.3;
+    width: 80%;
+  }
+  .evx-evento-miniatura {
+    display: none;
+  }
+  .evx-eventos li {
+    flex-wrap: wrap;
+  }
+  .evx-shell .evx-contenido table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}
+/* encabezados y filtros de los módulos se acomodan en varias filas */
+.evx-shell
+  .evx-contenido
+  :is(
+    [class*="cabecera"],
+    [class*="heading"],
+    [class*="encabezado"],
+    [class*="filtros"],
+    [class*="controles"],
+    [class*="acciones"]
+  ) {
+  flex-wrap: wrap;
+}
+.evx-shell .evx-contenido img {
+  max-width: 100%;
+}
+
+/* ==========================================================
+   MODO OSCURO: arreglos de los módulos (nada en blanco)
+   ========================================================== */
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .clientes-page,
+    .espacios-page,
+    .eventos-page,
+    .spa-contenedor,
+    .invitados-container,
+    .proveedores-container,
+    .reservas-module,
+    .reportes-container
+  ) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* contenedores vacíos / mensajes */
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .clientes-estado-vacio,
+    .espacios-estado-vacio,
+    .eventos-estado-listado,
+    .reservas-empty,
+    .spa-vacio,
+    .reporte-empty,
+    .pagos-vacio
+  ) {
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px dashed rgba(255, 255, 255, 0.28);
+  color: #e4d2f2;
+}
+
+/* pastillas de estado: siempre legibles */
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .espacio-estado,
+    .evento-estado,
+    .reservas-status,
+    .spa-estado,
+    .pagos-estado
+  ) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .espacio-estado,
+    .evento-estado,
+    .reservas-status,
+    .spa-estado,
+    .pagos-estado
+  ):is(.disponible, .confirmado, .confirmada, .recibida) {
+  background: rgba(63, 185, 120, 0.28);
+  color: #a8f2cb;
+  border-color: rgba(63, 185, 120, 0.5);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .espacio-estado,
+    .evento-estado,
+    .reservas-status,
+    .spa-estado,
+    .pagos-estado
+  ):is(.pendiente, .preparacion) {
+  background: rgba(240, 194, 75, 0.28);
+  color: #ffe69a;
+  border-color: rgba(240, 194, 75, 0.55);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .espacio-estado,
+    .evento-estado,
+    .reservas-status,
+    .spa-estado,
+    .pagos-estado
+  ):is(.ocupado, .cancelado, .cancelada, .rechazado, .anulado) {
+  background: rgba(240, 90, 110, 0.28);
+  color: #ffc0c8;
+  border-color: rgba(240, 90, 110, 0.55);
+}
+
+/* botones de acción (Ver / Editar / Eliminar / Revisar / iconos) */
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .evento-card-acciones button,
+    .espacios-acciones button,
+    .spa-ver,
+    .cliente-tarjeta-acciones button,
+    .reservas-actions button,
+    .reservas-edit-button,
+    .proveedor-editar-button,
+    .invitado-editar-button,
+    .reservas-close-button
+  ) {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f6ecfd;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .evento-card-acciones button,
+    .espacios-acciones button,
+    .spa-ver,
+    .cliente-tarjeta-acciones button,
+    .reservas-actions button
+  ):hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .evento-card-eliminar,
+    .reservas-delete-button,
+    .proveedor-eliminar-button,
+    .invitado-eliminar-button,
+    .espacios-acciones button:last-child:not(:first-child),
+    .spa-boton-rechazar
+  ) {
+  background: rgba(240, 90, 110, 0.22);
+  color: #ffc0c8;
+  border: 1px solid rgba(240, 90, 110, 0.5);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .espacio-card-acciones .espacios-acciones button,
+    .reservas-actions button
+  )
+  svg {
+  color: currentColor;
+}
+
+/* tarjeta de evento y de espacio */
+.evx-shell[data-tema="oscuro"] .evx-contenido .evento-card-franja {
+  background: linear-gradient(120deg, #5a1788, #7b2ba8);
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(.evento-card-franja .evento-card-icono, .evento-card-id) {
+  background: rgba(255, 255, 255, 0.16);
+  color: #ffe9a8;
+}
+.evx-shell[data-tema="oscuro"] .evx-contenido .evento-card-tematica {
+  background: rgba(255, 255, 255, 0.1);
+  color: #e9d7f5;
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(.espacio-card-tipo, .espacio-card-codigo) {
+  background: rgba(255, 255, 255, 0.14);
+  color: #f6ecfd;
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(.evento-card-datos, .espacio-card-datos)
+  :is(p, span, strong) {
+  color: #f6ecfd;
+}
+.evx-shell[data-tema="oscuro"]
+  .evx-contenido
+  :is(
+    .evento-card-contenido,
+    .espacio-card-contenido,
+    .evento-card-acciones,
+    .espacio-card-acciones
+  ) {
+  border-color: rgba(255, 255, 255, 0.15);
+}
+
+/* tablas */
+.evx-shell[data-tema="oscuro"] .evx-contenido table {
+  background: transparent;
+}
+.evx-shell[data-tema="oscuro"] .evx-contenido thead th {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.evx-shell[data-tema="oscuro"] .evx-contenido tbody td {
+  color: #f6ecfd;
+  border-color: rgba(255, 255, 255, 0.12);
+  background: transparent;
+}
+.evx-shell[data-tema="oscuro"] .evx-contenido input::placeholder {
+  color: #bfa4d8;
+}
+.evx-shell[data-tema="oscuro"] .evx-contenido select option {
+  color: #2a1340;
+}
+
+@media (max-width: 600px) {
+  .pagos-modal {
+    width: 100%;
+    max-height: 100dvh;
+    border-radius: 0;
+  }
+  .pagos-resumen {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Contador de "Mi selección" */
+.evx-nav-contador{background:#fbc531;color:#2b073d;border-radius:999px;font-size:.65rem;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px;margin-left:4px}
