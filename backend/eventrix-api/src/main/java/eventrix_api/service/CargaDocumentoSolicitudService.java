@@ -22,6 +22,9 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -71,7 +74,7 @@ public class CargaDocumentoSolicitudService {
         );
 
         SolicitudProveedor solicitud = solicitudRepository
-                .findByTokenCargaHash(tokenHash)
+                .buscarTokenCargaConBloqueo(tokenHash)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "El enlace de carga no existe o no es válido."
                 ));
@@ -85,35 +88,28 @@ public class CargaDocumentoSolicitudService {
             );
         }
 
-        if (solicitud.getEstadoSolicitud()
-                != SolicitudProveedor.EstadoSolicitud.RECIBIDA) {
+        SolicitudProveedor.EstadoSolicitud estado = solicitud.getEstadoSolicitud();
+
+        if (estado != SolicitudProveedor.EstadoSolicitud.RECIBIDA
+                && estado != SolicitudProveedor.EstadoSolicitud.PENDIENTE_REVISION_ADMIN) {
             throw new IllegalArgumentException(
                     "Esta solicitud ya no permite cargar documentos."
             );
         }
 
-        if (documentoRepository.countBySolicitud_Id(solicitud.getId()) > 0) {
+        // Solo se cargan los documentos que todavía faltan (al registrarse son todos).
+        Set<DocumentoSolicitudProveedor.TipoDocumento> requeridos =
+                faltantesDe(solicitud);
+
+        if (requeridos.isEmpty()) {
             throw new IllegalArgumentException(
-                    "Esta solicitud ya tiene documentos cargados."
+                    "Esta solicitud ya tiene todos sus documentos cargados."
             );
         }
 
-        Set<DocumentoSolicitudProveedor.TipoDocumento> requeridos =
-                solicitud.getTipoPersona()
-                        == SolicitudProveedor.TipoPersona.NATURAL
-                ? Set.of(
-                        DocumentoSolicitudProveedor.TipoDocumento.CEDULA_TITULAR,
-                        DocumentoSolicitudProveedor.TipoDocumento.RUT
-                )
-                : Set.of(
-                        DocumentoSolicitudProveedor.TipoDocumento.RUT,
-                        DocumentoSolicitudProveedor.TipoDocumento.CAMARA_COMERCIO,
-                        DocumentoSolicitudProveedor.TipoDocumento.CEDULA_REPRESENTANTE
-                );
-
         if (archivos.size() != requeridos.size()) {
             throw new IllegalArgumentException(
-                    "Debes cargar exactamente todos los documentos requeridos."
+                    "Debes cargar todos los documentos que faltan."
             );
         }
 
@@ -268,6 +264,93 @@ public class CargaDocumentoSolicitudService {
             eliminarArchivos(archivosGuardados);
             throw e;
         }
+    }
+
+    /** Documentos que exige EVENTRIX según el tipo de proveedor. */
+    public static Set<DocumentoSolicitudProveedor.TipoDocumento> requeridosDe(
+            SolicitudProveedor solicitud) {
+
+        return solicitud.getTipoPersona() == SolicitudProveedor.TipoPersona.NATURAL
+                ? new LinkedHashSet<>(List.of(
+                        DocumentoSolicitudProveedor.TipoDocumento.CEDULA_TITULAR,
+                        DocumentoSolicitudProveedor.TipoDocumento.RUT))
+                : new LinkedHashSet<>(List.of(
+                        DocumentoSolicitudProveedor.TipoDocumento.RUT,
+                        DocumentoSolicitudProveedor.TipoDocumento.CAMARA_COMERCIO,
+                        DocumentoSolicitudProveedor.TipoDocumento.CEDULA_REPRESENTANTE));
+    }
+
+    /** Documentos exigidos que el proveedor todavía no ha subido. */
+    public Set<DocumentoSolicitudProveedor.TipoDocumento> faltantesDe(
+            SolicitudProveedor solicitud) {
+
+        Set<DocumentoSolicitudProveedor.TipoDocumento> faltan =
+                requeridosDe(solicitud);
+
+        for (DocumentoSolicitudProveedor d
+                : documentoRepository.findBySolicitud_Id(solicitud.getId())) {
+            faltan.remove(d.getTipoDocumento());
+        }
+
+        return faltan;
+    }
+
+    public static String etiqueta(DocumentoSolicitudProveedor.TipoDocumento tipo) {
+        return switch (tipo) {
+            case CEDULA_TITULAR -> "Cédula del titular";
+            case RUT -> "Registro Único Tributario (RUT)";
+            case CAMARA_COMERCIO -> "Cámara de Comercio";
+            case CEDULA_REPRESENTANTE -> "Cédula del representante legal";
+        };
+    }
+
+    /** Datos que necesita la página pública para pedir los documentos faltantes. */
+    @Transactional
+    public Map<String, Object> infoCarga(String token) {
+
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("El enlace no es válido.");
+        }
+
+        SolicitudProveedor solicitud = solicitudRepository
+                .buscarTokenCargaConBloqueo(
+                        sha256(token.getBytes(java.nio.charset.StandardCharsets.UTF_8)))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El enlace no existe o no es válido."));
+
+        if (solicitud.getTokenCargaExpira() == null
+                || !solicitud.getTokenCargaExpira().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "El enlace ha vencido. Contacta a EVENTRIX para recibir uno nuevo.");
+        }
+
+        SolicitudProveedor.EstadoSolicitud estado = solicitud.getEstadoSolicitud();
+
+        if (estado != SolicitudProveedor.EstadoSolicitud.RECIBIDA
+                && estado != SolicitudProveedor.EstadoSolicitud.PENDIENTE_REVISION_ADMIN) {
+            throw new IllegalArgumentException(
+                    "Esta solicitud ya no permite cargar documentos.");
+        }
+
+        List<Map<String, String>> faltantes = new ArrayList<>();
+        for (DocumentoSolicitudProveedor.TipoDocumento tipo : faltantesDe(solicitud)) {
+            faltantes.add(Map.of("tipo", tipo.name(), "etiqueta", etiqueta(tipo)));
+        }
+
+        if (faltantes.isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Esta solicitud ya tiene todos sus documentos cargados.");
+        }
+
+        String nombre = solicitud.getTipoPersona() == SolicitudProveedor.TipoPersona.NATURAL
+                ? solicitud.getNombreCompleto()
+                : solicitud.getRazonSocial();
+
+        Map<String, Object> info = new LinkedHashMap<>();
+        info.put("nombre", nombre == null ? "" : nombre);
+        info.put("faltantes", faltantes);
+        info.put("vence", solicitud.getTokenCargaExpira().toString());
+        return info;
     }
 
     private String obtenerNombreSeguro(String nombre) {

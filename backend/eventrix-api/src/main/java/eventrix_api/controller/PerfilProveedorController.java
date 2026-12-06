@@ -31,6 +31,12 @@ public class PerfilProveedorController {
         this.usuarioRepository = usuarioRepository;
     }
 
+    @GetMapping("/perfiles-aprobados")
+    @PreAuthorize("hasRole('ADMINISTRADOR')")
+    public java.util.List<java.util.Map<String, Object>> listarPerfilesAprobados() {
+        return perfilService.listarPerfilesAprobados();
+    }
+
     @PostMapping("/perfil")
     @PreAuthorize("hasRole('PROVEEDOR')")
     public ResponseEntity<Map<String, Object>> registrarPerfil(

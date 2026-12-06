@@ -39,10 +39,16 @@ public class SolicitudProveedorService {
 
     private final SolicitudProveedorRepository solicitudRepository;
     private final UsuarioRepository usuarioRepository;
+    private final eventrix_api.repository.CiudadRepository ciudadRepository;
+    private final CuentaEstadoService cuentaEstado;
 
     public SolicitudProveedorService(
             SolicitudProveedorRepository solicitudRepository,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository,
+            eventrix_api.repository.CiudadRepository ciudadRepository,
+            CuentaEstadoService cuentaEstado) {
+        this.cuentaEstado = cuentaEstado;
+        this.ciudadRepository = ciudadRepository;
         this.solicitudRepository = solicitudRepository;
         this.usuarioRepository = usuarioRepository;
     }
@@ -69,8 +75,9 @@ public class SolicitudProveedorService {
         }
 
         if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
+            String inactiva = cuentaEstado.mensajeSiDesactivada(correo);
             throw new IllegalArgumentException(
-                    "Este correo ya tiene una cuenta en EVENTRIX."
+                    inactiva != null ? inactiva : "Este correo ya tiene una cuenta en EVENTRIX."
             );
         }
 
@@ -113,12 +120,26 @@ public class SolicitudProveedorService {
                 "El teléfono de contacto"
         );
 
-        if (telefono.length() > 30
-                || !telefono.matches("^[0-9+() .-]{7,30}$")) {
+        try { telefono = Validaciones.telefono(telefono, "El teléfono de contacto", true); }
+        catch (org.springframework.web.server.ResponseStatusException e) { throw new IllegalArgumentException(e.getReason()); }
+
+        if (request.getIdCiudad() == null
+                || !ciudadRepository.existsById(request.getIdCiudad())) {
             throw new IllegalArgumentException(
-                    "El teléfono de contacto tiene un formato inválido."
+                    "Selecciona el departamento y la ciudad donde ofreces tus servicios."
             );
         }
+        solicitud.setIdCiudad(request.getIdCiudad());
+
+        if (request.getCategorias() == null || request.getCategorias().isEmpty()) {
+            throw new IllegalArgumentException(
+                    "Selecciona al menos una categoría de servicios que ofrecerás."
+            );
+        }
+        solicitud.setCategoriasSolicitadas(
+                request.getCategorias().stream().distinct()
+                        .map(String::valueOf)
+                        .collect(java.util.stream.Collectors.joining(",")));
 
         solicitud.setTelefonoContacto(telefono);
         solicitud.setTipoPersona(tipoPersona);

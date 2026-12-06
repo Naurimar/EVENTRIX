@@ -61,6 +61,29 @@ public class PerfilProveedorService {
         return perfilRepository.save(perfil);
     }
 
+    @Transactional(readOnly = true)
+    public java.util.List<java.util.Map<String, Object>> listarPerfilesAprobados() {
+        return perfilRepository.findAllByEstadoVerificacionOrderByIdAsc(
+                PerfilProveedor.EstadoVerificacion.APROBADO
+        ).stream().map(perfil -> {
+            String nombre = perfil.getRazonSocial();
+
+            if (nombre == null || nombre.isBlank()) {
+                nombre = perfil.getNombreCompleto();
+            }
+
+            if (nombre == null || nombre.isBlank()) {
+                nombre = "Proveedor #" + perfil.getId();
+            }
+
+            return java.util.Map.<String, Object>of(
+                    "idPerfil", perfil.getId(),
+                    "nombre", nombre,
+                    "correo", perfil.getUsuario().getCorreo()
+            );
+        }).toList();
+    }
+
     private void validarPerfil(PerfilProveedor perfil) {
         if (perfil == null || perfil.getTipoPersona() == null) {
             throw new IllegalArgumentException(
