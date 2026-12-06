@@ -29,6 +29,18 @@ public class ClienteService {
 
     // Registrar o actualizar un cliente
     public Cliente guardarCliente(Cliente cliente) {
+        if (cliente == null) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Los datos del cliente son obligatorios.");
+        }
+        cliente.setDocumento(Validaciones.digitos(cliente.getDocumento(), "El documento", 5, 15, true));
+        cliente.setNombre(Validaciones.nombre(cliente.getNombre(), "El nombre", true));
+        cliente.setTelefono(Validaciones.telefono(cliente.getTelefono(), "El teléfono", false));
+        cliente.setCorreo(Validaciones.correo(cliente.getCorreo(), "El correo", false));
+        if (cliente.getIdCiudad() == null || cliente.getIdCiudad() <= 0) {
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Selecciona la ciudad del cliente.");
+        }
         return clienteRepository.save(cliente);
     }
 

@@ -29,6 +29,11 @@ import java.io.IOException;
 import java.security.GeneralSecurityException;
 import java.util.Collections;
 import java.util.Locale;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
+import java.time.LocalDateTime;
+import java.util.Base64;
+import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
@@ -40,6 +45,10 @@ public class AuthService {
     private final RolRepository rolRepository;
     private final PasswordEncoder passwordEncoder;
     private final String googleClientId;
+    private final NotificacionService notificacionService;
+    private final EmailNotificacionService emailService;
+    private final eventrix_api.repository.CiudadRepository ciudadRepository;
+    private final CuentaEstadoService cuentaEstado;
 
     public AuthService(
             AuthenticationManager authenticationManager,
@@ -47,7 +56,11 @@ public class AuthService {
             UsuarioRepository usuarioRepository,
             RolRepository rolRepository,
             PasswordEncoder passwordEncoder,
-            @Value("${google.client-id}") String googleClientId) {
+            @Value("${google.client-id}") String googleClientId,
+            NotificacionService notificacionService,
+            EmailNotificacionService emailService,
+            eventrix_api.repository.CiudadRepository ciudadRepository,
+            CuentaEstadoService cuentaEstado) {
 
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
@@ -55,9 +68,24 @@ public class AuthService {
         this.rolRepository = rolRepository;
         this.passwordEncoder = passwordEncoder;
         this.googleClientId = googleClientId;
+        this.notificacionService = notificacionService;
+        this.emailService = emailService;
+        this.ciudadRepository = ciudadRepository;
+        this.cuentaEstado = cuentaEstado;
     }
 
     public String iniciarSesion(LoginRequest solicitud) {
+
+        // Cuenta desactivada por el administrador: se avisa (solo si la contraseña es correcta).
+        String correoLogin = solicitud.getCorreo().trim().toLowerCase(Locale.ROOT);
+        String aviso = cuentaEstado.mensajeSiDesactivada(correoLogin);
+        if (aviso != null) {
+            Usuario u = usuarioRepository.findByCorreoIgnoreCase(correoLogin).orElse(null);
+            if (u != null && solicitud.getClave() != null
+                    && passwordEncoder.matches(solicitud.getClave(), u.getClave())) {
+                throw new org.springframework.security.authentication.DisabledException(aviso);
+            }
+        }
 
         Authentication autenticacion =
                 authenticationManager.authenticate(
@@ -74,14 +102,17 @@ public class AuthService {
 
     @Transactional
     public String registrarUsuario(RegistroRequest solicitud) {
+        try { Validaciones.clave(solicitud.getClave()); }
+        catch (org.springframework.web.server.ResponseStatusException e) { throw new IllegalArgumentException(e.getReason()); }
 
         String correo = solicitud.getCorreo()
                 .trim()
                 .toLowerCase(Locale.ROOT);
 
         if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
+            String inactiva = cuentaEstado.mensajeSiDesactivada(correo);
             throw new IllegalArgumentException(
-                    "Este correo electrónico ya está registrado"
+                    inactiva != null ? inactiva : "Este correo electrónico ya está registrado"
             );
         }
 
@@ -93,7 +124,15 @@ public class AuthService {
 
         Rol rol = obtenerRolPermitido(solicitud.getTipoCuenta());
 
+        if (solicitud.getIdCiudad() == null
+                || !ciudadRepository.existsById(solicitud.getIdCiudad())) {
+            throw new IllegalArgumentException(
+                    "Selecciona el departamento y la ciudad donde te encuentras."
+            );
+        }
+
         Usuario usuario = new Usuario();
+        usuario.setIdCiudad(solicitud.getIdCiudad());
         usuario.setNombre(solicitud.getNombre().trim());
         usuario.setCorreo(correo);
         usuario.setClave(passwordEncoder.encode(solicitud.getClave()));
@@ -101,6 +140,7 @@ public class AuthService {
         usuario.setRol(rol);
 
         usuario = usuarioRepository.save(usuario);
+        notificarAdministradoresNuevoCliente(usuario);
 
         return generarTokenUsuario(usuario);
     }
@@ -170,17 +210,43 @@ public class AuthService {
             }
 
             if (!Boolean.TRUE.equals(usuario.getEstado())) {
-                throw new BadCredentialsException(
-                        "La cuenta de EVENTRIX está inactiva"
+                String inactiva = cuentaEstado.mensajeSiDesactivada(usuario.getCorreo());
+                throw new org.springframework.security.authentication.DisabledException(
+                        inactiva != null ? inactiva : "La cuenta de EVENTRIX está inactiva"
                 );
             }
 
         } else {
 
-            if (usuarioRepository.existsByCorreoIgnoreCase(correo)) {
-                throw new BadCredentialsException(
-                        "Este correo ya tiene una cuenta. Inicia sesión con tu contraseña para vincularla."
-                );
+            Usuario existente = usuarioRepository.findByCorreoIgnoreCase(correo).orElse(null);
+
+            if (existente != null) {
+                // Google ya verificó que este correo es de quien inicia sesión: se vincula a la cuenta existente.
+                if (existente.getRol() != null && "ADMINISTRADOR".equalsIgnoreCase(existente.getRol().getNombre())) {
+                    throw new BadCredentialsException(
+                            "El administrador inicia sesión solo con su correo y contraseña."
+                    );
+                }
+
+                if (existente.getGoogleSub() != null && !existente.getGoogleSub().isBlank()) {
+                    throw new BadCredentialsException(
+                            "La identidad de Google no coincide con la cuenta registrada"
+                    );
+                }
+
+                if (!Boolean.TRUE.equals(existente.getEstado())) {
+                    String inactiva = cuentaEstado.mensajeSiDesactivada(existente.getCorreo());
+                    if (inactiva != null) {
+                        throw new org.springframework.security.authentication.DisabledException(inactiva);
+                    }
+                    throw new BadCredentialsException(
+                            "Tu cuenta aún no está activa. Usa el enlace de activación que enviamos a tu correo."
+                    );
+                }
+
+                existente.setGoogleSub(googleSub);
+                usuarioRepository.save(existente);
+                return generarTokenUsuario(existente);
             }
 
             if (tipoCuenta == null || tipoCuenta.isBlank()) {
@@ -219,9 +285,71 @@ public class AuthService {
             usuario.setRol(rol);
 
             usuario = usuarioRepository.save(usuario);
+            notificarAdministradoresNuevoCliente(usuario);
         }
 
         return generarTokenUsuario(usuario);
+    }
+
+    // RECUPERACIÓN DE CONTRASEÑA
+    // Siempre responde igual, exista o no el correo (no revela qué cuentas existen).
+    @Transactional
+    public void solicitarRecuperacion(String correoEntrada) {
+        if (correoEntrada == null || correoEntrada.isBlank()) {
+            return;
+        }
+
+        String correo = correoEntrada.trim().toLowerCase(Locale.ROOT);
+        Usuario usuario = usuarioRepository.findByCorreoIgnoreCase(correo).orElse(null);
+
+        if (usuario == null || !Boolean.TRUE.equals(usuario.getEstado())) {
+            return;
+        }
+
+        byte[] bytes = new byte[32];
+        new SecureRandom().nextBytes(bytes);
+        String token = Base64.getUrlEncoder().withoutPadding().encodeToString(bytes);
+
+        usuario.setResetTokenHash(sha256(token));
+        usuario.setResetTokenExpira(LocalDateTime.now().plusHours(1));
+        usuarioRepository.save(usuario);
+
+        emailService.enviarRecuperacion(usuario.getCorreo(), usuario.getNombre(), token);
+    }
+
+    @Transactional
+    public void restablecerClave(String token, String clave) {
+        if (token == null || token.isBlank()) {
+            throw new IllegalArgumentException("El enlace no es válido");
+        }
+
+        try { Validaciones.clave(clave); }
+        catch (org.springframework.web.server.ResponseStatusException e) { throw new IllegalArgumentException(e.getReason()); }
+
+        Usuario usuario = usuarioRepository.findByResetTokenHash(sha256(token))
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "El enlace no es válido o ya fue utilizado"));
+
+        if (usuario.getResetTokenExpira() == null
+                || !usuario.getResetTokenExpira().isAfter(LocalDateTime.now())) {
+            throw new IllegalArgumentException(
+                    "El enlace venció. Solicita uno nuevo desde «¿Olvidaste tu contraseña?»");
+        }
+
+        usuario.setClave(passwordEncoder.encode(clave));
+        usuario.setResetTokenHash(null);
+        usuario.setResetTokenExpira(null);
+        usuarioRepository.save(usuario);
+    }
+
+    private String sha256(String valor) {
+        try {
+            byte[] hash = MessageDigest.getInstance("SHA-256")
+                    .digest(valor.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(hash);
+        } catch (Exception e) {
+            throw new IllegalStateException("No fue posible procesar el token");
+        }
     }
 
     private Rol obtenerRolPermitido(String tipoCuenta) {
@@ -246,6 +374,22 @@ public class AuthService {
                 ));
     }
 
+
+    private void notificarAdministradoresNuevoCliente(Usuario usuario) {
+
+        usuarioRepository.findAllByRol_NombreIgnoreCase("ADMINISTRADOR")
+                .forEach(administrador ->
+                        notificacionService.crear(
+                                administrador.getId(),
+                                "Nuevo cliente registrado",
+                                "Se ha registrado un nuevo cliente: "
+                                        + usuario.getNombre(),
+                                "CLIENTE_REGISTRADO",
+                                usuario.getId(),
+                                "USUARIO"
+                        )
+                );
+    }
     private String generarTokenUsuario(Usuario usuario) {
 
         UserDetails usuarioDetails = User.withUsername(usuario.getCorreo())

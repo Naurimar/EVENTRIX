@@ -3,6 +3,8 @@ package eventrix_api.controller;
 import eventrix_api.dto.LoginRequest;
 import eventrix_api.dto.GoogleLoginRequest;
 import eventrix_api.dto.RegistroRequest;
+import eventrix_api.dto.SolicitudRecuperacionRequest;
+import eventrix_api.dto.RestablecerClaveRequest;
 import eventrix_api.service.AuthService;
 
 import jakarta.validation.Valid;
@@ -64,6 +66,10 @@ public class AuthController {
                     "tipo", "Bearer"
             ));
 
+        } catch (org.springframework.security.authentication.DisabledException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", e.getMessage()));
+
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of(
@@ -75,6 +81,34 @@ public class AuthController {
                     .body(Map.of(
                             "error", "No fue posible autenticar al usuario"
                     ));
+        }
+    }
+
+    @PostMapping("/olvide-clave")
+    public ResponseEntity<Map<String, String>> olvideClave(
+            @RequestBody SolicitudRecuperacionRequest solicitud) {
+
+        authService.solicitarRecuperacion(solicitud.correo());
+
+        return ResponseEntity.ok(Map.of(
+                "mensaje",
+                "Si el correo está registrado, te enviamos un enlace para restablecer tu contraseña."
+        ));
+    }
+
+    @PostMapping("/restablecer-clave")
+    public ResponseEntity<Map<String, String>> restablecerClave(
+            @RequestBody RestablecerClaveRequest solicitud) {
+
+        try {
+            authService.restablecerClave(solicitud.token(), solicitud.clave());
+
+            return ResponseEntity.ok(Map.of(
+                    "mensaje", "Tu contraseña fue actualizada. Ya puedes iniciar sesión."
+            ));
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
     }
 
@@ -92,6 +126,10 @@ public class AuthController {
                     "token", token,
                     "tipo", "Bearer"
             ));
+
+        } catch (org.springframework.security.authentication.DisabledException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("error", e.getMessage()));
 
         } catch (BadCredentialsException e) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
