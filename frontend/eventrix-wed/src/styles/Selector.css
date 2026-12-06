@@ -1,0 +1,78 @@
+/* Lista desplegable de EVENTRIX */
+.selector-evx-menu {
+  position: fixed;
+  z-index: 100000;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  max-height: 280px;
+  overflow-y: auto;
+  border: 1px solid #d9c0ee;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 40px rgba(68, 10, 96, 0.28);
+  animation: selector-evx-entrada 0.14s ease-out;
+  scrollbar-width: thin;
+  scrollbar-color: #c9a0e6 transparent;
+}
+
+@keyframes selector-evx-entrada {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
+}
+
+.selector-evx-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  cursor: pointer;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #2b0e4f;
+}
+
+.selector-evx-menu li.activa {
+  background: #f1e4fb;
+}
+
+.selector-evx-menu li.elegida {
+  color: #6a1b9a;
+  font-weight: 800;
+}
+
+.selector-evx-menu li.elegida svg {
+  flex: none;
+  color: #7a35b8;
+}
+
+.selector-evx-menu li.inactiva {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modo oscuro */
+.selector-evx-menu[data-tema="oscuro"] {
+  border-color: #7d58a0;
+  background: #35204a;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+}
+
+.selector-evx-menu[data-tema="oscuro"] li {
+  color: #f6edfb;
+}
+
+.selector-evx-menu[data-tema="oscuro"] li.activa {
+  background: #5a3877;
+}
+
+.selector-evx-menu[data-tema="oscuro"] li.elegida {
+  color: #f0c85a;
+}
+
+.selector-evx-menu[data-tema="oscuro"] li.elegida svg {
+  color: #f0c85a;
+}

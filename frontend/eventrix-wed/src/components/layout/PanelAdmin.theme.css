@@ -1,0 +1,485 @@
+/* EVENTRIX — Capa visual premium violeta/lavanda/dorado.
+   Solo presentación: no modifica lógica, rutas, servicios ni API. */
+.panel-admin {
+  --evx-plum: #2b073d;
+  --evx-plum-2: #440a60;
+  --evx-violet: #9726bc;
+  --evx-violet-2: #b744d5;
+  --evx-lilac: #ead3f5;
+  --evx-gold: #d4af37;
+  --evx-ink: #281333;
+  --evx-muted: #796786;
+  --evx-surface: #ffffff;
+  --evx-page: #f8f2fc;
+  --evx-border: #e8d8f0;
+  --evx-shadow: 0 12px 30px rgba(68, 10, 96, 0.08);
+  color: var(--evx-ink);
+  background:
+    radial-gradient(
+      ellipse at 88% 0%,
+      rgba(234, 211, 245, 0.45),
+      transparent 34%
+    ),
+    linear-gradient(145deg, #fbf8fd 0%, #f5ecfa 52%, #fcf9fe 100%);
+  font-family: Inter, Poppins, "Segoe UI", sans-serif;
+}
+.panel-admin *,
+.panel-admin *::before,
+.panel-admin *::after {
+  box-sizing: border-box;
+}
+.panel-admin .panel-barra-superior {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: linear-gradient(105deg, #2b073d 0%, #440a60 58%, #35104b 100%);
+  border-bottom: 1px solid rgba(212, 175, 55, 0.42);
+  box-shadow: 0 8px 24px rgba(43, 7, 61, 0.2);
+}
+.panel-admin .panel-barra-interior {
+  max-width: 1600px;
+  min-height: 78px;
+  padding: 10px clamp(14px, 2.5vw, 34px);
+  gap: clamp(10px, 1.4vw, 22px);
+}
+.panel-admin .panel-marca {
+  gap: 11px;
+}
+.panel-admin .panel-logo-recorte {
+  width: 50px;
+  height: 50px;
+}
+.panel-admin .panel-logo {
+  width: 62px;
+  height: 62px;
+}
+.panel-admin .panel-marca-textos strong {
+  color: #f4d06f;
+  font-family: Georgia, serif;
+  font-size: 23px;
+  letter-spacing: 0.7px;
+}
+.panel-admin .panel-marca-textos small {
+  color: #ead3f5;
+  font-size: 8px;
+  letter-spacing: 0.7px;
+}
+.panel-admin .panel-navegacion {
+  gap: 4px;
+}
+.panel-admin .panel-enlace {
+  padding: 11px 12px;
+  border-radius: 12px;
+  color: #f8eefc;
+  font-size: 12px;
+  font-weight: 650;
+  gap: 7px;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.panel-admin .panel-enlace svg {
+  color: #ead3f5;
+}
+.panel-admin .panel-enlace:hover {
+  background: rgba(255, 255, 255, 0.13);
+  transform: translateY(-1px);
+}
+.panel-admin .panel-enlace.seleccionado {
+  color: #fff;
+  background: linear-gradient(135deg, #a52bc8, #74139a);
+  box-shadow:
+    0 6px 18px rgba(151, 38, 188, 0.34),
+    inset 0 1px rgba(255, 255, 255, 0.22);
+}
+.panel-admin .panel-enlace.seleccionado svg {
+  color: #fff;
+}
+.panel-admin .panel-barra-derecha {
+  gap: 14px;
+}
+.panel-admin .panel-notificaciones {
+  padding: 9px;
+  border-radius: 11px;
+  transition: background 0.2s;
+}
+.panel-admin .panel-notificaciones:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+.panel-admin .panel-perfil {
+  gap: 9px;
+}
+.panel-admin .panel-perfil-datos strong {
+  color: #fff;
+  font-size: 12px;
+}
+.panel-admin .panel-perfil-datos small {
+  color: #ead3f5;
+}
+.panel-admin .panel-salir {
+  border-radius: 11px;
+}
+.panel-admin .panel-contenido {
+  max-width: 1500px;
+  padding: clamp(20px, 2.6vw, 38px) clamp(15px, 2.6vw, 36px) 54px;
+  min-height: calc(100vh - 78px);
+}
+.panel-admin .panel-titulo-seccion h1,
+.panel-admin .panel-modulo-pendiente h1 {
+  color: #2b073d;
+  letter-spacing: -0.7px;
+  font-weight: 800;
+}
+.panel-admin .panel-titulo-seccion p,
+.panel-admin .panel-modulo-pendiente p {
+  color: #796786;
+}
+.panel-admin .panel-tarjetas {
+  gap: 18px;
+  margin-top: 26px;
+}
+.panel-admin .panel-tarjeta {
+  position: relative;
+  overflow: hidden;
+  min-height: 150px;
+  padding: 23px;
+  border: 1px solid #e8d8f0;
+  border-radius: 20px;
+  background: linear-gradient(145deg, #fff 0%, #fcf8fe 100%);
+  color: #440a60;
+  box-shadow: 0 9px 26px rgba(68, 10, 96, 0.075);
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
+}
+.panel-admin .panel-tarjeta::after {
+  content: "";
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  right: -65px;
+  bottom: -92px;
+  border: 18px solid rgba(151, 38, 188, 0.08);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.panel-admin .panel-tarjeta:hover {
+  transform: translateY(-4px);
+  border-color: #d7b6e7;
+  box-shadow: 0 15px 32px rgba(68, 10, 96, 0.13);
+}
+.panel-admin .panel-tarjeta svg {
+  color: #9726bc;
+}
+.panel-admin button,
+.panel-admin input,
+.panel-admin select,
+.panel-admin textarea {
+  font-family: inherit;
+}
+.panel-admin button:focus-visible,
+.panel-admin input:focus-visible,
+.panel-admin select:focus-visible,
+.panel-admin textarea:focus-visible {
+  outline: 3px solid rgba(151, 38, 188, 0.28);
+  outline-offset: 2px;
+}
+.panel-admin input,
+.panel-admin select,
+.panel-admin textarea {
+  border-radius: 11px;
+  border-color: #e3d2ec;
+  background-color: #fffdff;
+}
+.panel-admin table {
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+  border-radius: 13px;
+}
+.panel-admin th {
+  background: #f3e6f9;
+  color: #440a60;
+  font-weight: 750;
+}
+.panel-admin td {
+  border-color: #f0e7f4;
+}
+.panel-admin .panel-notificaciones-menu {
+  border: 1px solid #e8d8f0;
+  border-radius: 16px;
+  box-shadow: 0 18px 48px rgba(43, 7, 61, 0.2);
+}
+.panel-admin .panel-notificaciones-cabecera {
+  background: #fbf7fd;
+}
+
+/* Integración visual de módulos: reservas, invitados, proveedores y reportes */
+.panel-admin .reportes-container,
+.panel-admin .reservas-module,
+.panel-admin .proveedores-container,
+.panel-admin .invitados-container {
+  color: #281333;
+}
+.panel-admin .reportes-indicators-grid,
+.panel-admin .reservas-summary,
+.panel-admin .proveedores-resumen,
+.panel-admin .invitados-resumen {
+  gap: 16px;
+}
+.panel-admin .reporte-indicator-card,
+.panel-admin .reservas-summary-card,
+.panel-admin .reservas-form-card,
+.panel-admin .reservas-list-card,
+.panel-admin .proveedor-resumen-card,
+.panel-admin .proveedores-panel,
+.panel-admin .invitado-resumen-card,
+.panel-admin .invitados-panel {
+  border: 1px solid #e8d8f0;
+  border-radius: 17px;
+  background: linear-gradient(145deg, #ffffff, #fcf9fe);
+  box-shadow: 0 8px 24px rgba(68, 10, 96, 0.065);
+}
+.panel-admin .reporte-indicator-card:hover,
+.panel-admin .proveedor-resumen-card:hover,
+.panel-admin .invitado-resumen-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--evx-shadow);
+}
+.panel-admin .reporte-indicator-icon,
+.panel-admin .proveedor-resumen-icon,
+.panel-admin .invitado-resumen-icon {
+  border-radius: 14px;
+  background: #f3e6f9;
+  color: #9726bc;
+}
+.panel-admin .reporte-pdf-button,
+.panel-admin .reservas-primary-button,
+.panel-admin .proveedores-actualizar,
+.panel-admin .invitados-btn-principal {
+  background: linear-gradient(135deg, #a52bc8, #74139a);
+  border-color: #9726bc;
+  border-radius: 11px;
+  box-shadow: 0 6px 15px rgba(151, 38, 188, 0.2);
+}
+.panel-admin .reporte-pdf-button:hover,
+.panel-admin .reservas-primary-button:hover,
+.panel-admin .proveedores-actualizar:hover,
+.panel-admin .invitados-btn-principal:hover {
+  background: #440a60;
+}
+.panel-admin .reservas-secondary-button,
+.panel-admin .invitados-btn-secundario {
+  border-radius: 11px;
+}
+.panel-admin .reportes-heading h2,
+.panel-admin .reportes-section-title h3,
+.panel-admin .reservas-heading h2,
+.panel-admin .reservas-form-heading h3,
+.panel-admin .reservas-list-heading h3,
+.panel-admin .proveedores-panel-header h2,
+.panel-admin .invitados-panel-header h2 {
+  color: #2b073d;
+}
+.panel-admin .reservas-busqueda,
+.panel-admin .proveedores-busqueda,
+.panel-admin .invitados-busqueda {
+  border-radius: 11px;
+}
+
+/* MODO OSCURO: morado profundo, ciruela y lavanda */
+.panel-admin[data-tema="oscuro"] {
+  --evx-ink: #f7effb;
+  --evx-muted: #c8b5d3;
+  --evx-surface: #30203d;
+  --evx-page: #1c1026;
+  --evx-border: #50365f;
+  color: #f7effb;
+  background:
+    radial-gradient(
+      ellipse at 90% 0%,
+      rgba(151, 38, 188, 0.13),
+      transparent 35%
+    ),
+    linear-gradient(145deg, #1b1024 0%, #24132f 58%, #1b1024 100%);
+}
+.panel-admin[data-tema="oscuro"] .panel-contenido {
+  color: #f7effb;
+}
+.panel-admin[data-tema="oscuro"] .panel-titulo-seccion h1,
+.panel-admin[data-tema="oscuro"] .panel-modulo-pendiente h1 {
+  color: #f7effb;
+}
+.panel-admin[data-tema="oscuro"] .panel-titulo-seccion p,
+.panel-admin[data-tema="oscuro"] .panel-modulo-pendiente p {
+  color: #c8b5d3;
+}
+.panel-admin[data-tema="oscuro"] .panel-tarjeta,
+.panel-admin[data-tema="oscuro"] .reporte-indicator-card,
+.panel-admin[data-tema="oscuro"] .reservas-summary-card,
+.panel-admin[data-tema="oscuro"] .reservas-form-card,
+.panel-admin[data-tema="oscuro"] .reservas-list-card,
+.panel-admin[data-tema="oscuro"] .proveedor-resumen-card,
+.panel-admin[data-tema="oscuro"] .proveedores-panel,
+.panel-admin[data-tema="oscuro"] .invitado-resumen-card,
+.panel-admin[data-tema="oscuro"] .invitados-panel {
+  background: linear-gradient(145deg, #30203d, #281833);
+  border-color: #50365f;
+  color: #f7effb;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+}
+.panel-admin[data-tema="oscuro"] .panel-tarjeta {
+  color: #f1e5f7;
+}
+.panel-admin[data-tema="oscuro"] .panel-tarjeta svg,
+.panel-admin[data-tema="oscuro"] .reporte-indicator-icon,
+.panel-admin[data-tema="oscuro"] .proveedor-resumen-icon,
+.panel-admin[data-tema="oscuro"] .invitado-resumen-icon {
+  color: #d69ae8;
+}
+.panel-admin[data-tema="oscuro"] .panel-tarjeta {
+  border-color: #50365f;
+}
+.panel-admin[data-tema="oscuro"] .panel-tarjeta:hover {
+  border-color: #a94bc7;
+}
+.panel-admin[data-tema="oscuro"] .reportes-container,
+.panel-admin[data-tema="oscuro"] .reservas-module,
+.panel-admin[data-tema="oscuro"] .proveedores-container,
+.panel-admin[data-tema="oscuro"] .invitados-container {
+  color: #f7effb;
+}
+.panel-admin[data-tema="oscuro"] .reportes-heading h2,
+.panel-admin[data-tema="oscuro"] .reportes-section-title h3,
+.panel-admin[data-tema="oscuro"] .reservas-heading h2,
+.panel-admin[data-tema="oscuro"] .reservas-form-heading h3,
+.panel-admin[data-tema="oscuro"] .reservas-list-heading h3,
+.panel-admin[data-tema="oscuro"] .proveedores-panel-header h2,
+.panel-admin[data-tema="oscuro"] .invitados-panel-header h2,
+.panel-admin[data-tema="oscuro"] .reservas-summary-card strong,
+.panel-admin[data-tema="oscuro"] .proveedor-resumen-card strong,
+.panel-admin[data-tema="oscuro"] .invitado-resumen-card strong {
+  color: #f7effb;
+}
+.panel-admin[data-tema="oscuro"] .reportes-heading p,
+.panel-admin[data-tema="oscuro"] .reservas-heading p,
+.panel-admin[data-tema="oscuro"] .proveedores-panel-header p,
+.panel-admin[data-tema="oscuro"] .invitados-panel-header p,
+.panel-admin[data-tema="oscuro"] .reservas-summary-card span,
+.panel-admin[data-tema="oscuro"] .proveedor-resumen-card span,
+.panel-admin[data-tema="oscuro"] .invitado-resumen-card span {
+  color: #c8b5d3;
+}
+.panel-admin[data-tema="oscuro"] input,
+.panel-admin[data-tema="oscuro"] select,
+.panel-admin[data-tema="oscuro"] textarea,
+.panel-admin[data-tema="oscuro"] .proveedores-busqueda,
+.panel-admin[data-tema="oscuro"] .invitados-busqueda {
+  color: #f7effb;
+  background: #24132f;
+  border-color: #60446e;
+}
+.panel-admin[data-tema="oscuro"] input::placeholder,
+.panel-admin[data-tema="oscuro"] textarea::placeholder {
+  color: #bda9c8;
+}
+.panel-admin[data-tema="oscuro"] table th {
+  background: #442454;
+  color: #f8eefc;
+}
+.panel-admin[data-tema="oscuro"] table td {
+  color: #ede1f3;
+  border-color: #493354;
+}
+.panel-admin[data-tema="oscuro"] .reservas-secondary-button,
+.panel-admin[data-tema="oscuro"] .invitados-btn-secundario {
+  background: #382447;
+  color: #f7effb;
+  border-color: #60446e;
+}
+.panel-admin[data-tema="oscuro"] .reporte-indicator-icon,
+.panel-admin[data-tema="oscuro"] .proveedor-resumen-icon,
+.panel-admin[data-tema="oscuro"] .invitado-resumen-icon {
+  background: #493054;
+}
+.panel-admin[data-tema="oscuro"] .panel-notificaciones-menu {
+  background: #30203d;
+  border-color: #60446e;
+  color: #f7effb;
+}
+.panel-admin[data-tema="oscuro"] .panel-notificaciones-cabecera {
+  background: #3a2648;
+}
+.panel-admin[data-tema="oscuro"] .panel-notificacion-item {
+  color: #f7effb;
+}
+
+/* Ajustes responsivos sin cambiar la navegación ni su comportamiento */
+@media (max-width: 1100px) {
+  .panel-admin .panel-barra-interior {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .panel-admin .panel-navegacion {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+    overflow-x: auto;
+    padding: 2px 0 5px;
+  }
+  .panel-admin .panel-enlace {
+    flex: 0 0 auto;
+  }
+}
+@media (max-width: 700px) {
+  .panel-admin .panel-barra-interior {
+    gap: 8px;
+    padding: 9px 13px;
+  }
+  .panel-admin .panel-marca-textos strong {
+    font-size: 20px;
+  }
+  .panel-admin .panel-perfil-datos {
+    display: none;
+  }
+  .panel-admin .panel-contenido {
+    padding: 20px 13px 36px;
+  }
+  .panel-admin .panel-tarjetas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .panel-admin .panel-tarjeta {
+    min-height: 125px;
+    padding: 16px;
+  }
+  .panel-admin .reportes-indicators-grid,
+  .panel-admin .reservas-summary,
+  .panel-admin .proveedores-resumen,
+  .panel-admin .invitados-resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 460px) {
+  .panel-admin .panel-tarjetas,
+  .panel-admin .reportes-indicators-grid,
+  .panel-admin .reservas-summary,
+  .panel-admin .proveedores-resumen,
+  .panel-admin .invitados-resumen {
+    grid-template-columns: 1fr;
+  }
+  .panel-admin .panel-enlace {
+    padding: 9px 10px;
+    font-size: 11px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel-admin *,
+  .panel-admin *::before,
+  .panel-admin *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

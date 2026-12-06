@@ -1,10 +1,18 @@
-import { StrictMode } from 'react'
-import { createRoot } from 'react-dom/client'
-import './index.css'
-import App from './App.jsx'
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "./index.css";
+import "./styles/Selectores.css";
+import "./styles/TemaPortal.css";
+import App from "./App.jsx";
+import { instalarGuardiaCampos } from "./utils/guardiaCampos.js";
+import { NotificacionesProvider } from "./context/NotificacionesContext.jsx";
 
-createRoot(document.getElementById('root')).render(
+instalarGuardiaCampos();
+
+createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <NotificacionesProvider>
+      <App />
+    </NotificacionesProvider>
   </StrictMode>,
-)
+);

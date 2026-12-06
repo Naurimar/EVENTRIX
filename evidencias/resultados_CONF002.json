@@ -1,0 +1,13 @@
+﻿{
+    "fecha":  "2026-12-06 12:42:47",
+    "id":  "CONF-002",
+    "resultado":  "APROBADA",
+    "segundos":  3.6,
+    "copiaMB":  0.14,
+    "errores":  0,
+    "tablasReal":  32,
+    "tablasRestauradas":  32,
+    "fkReal":  39,
+    "fkRestauradas":  39,
+    "filas":  "usuario=7/7; evento=6/6; servicio=4/4; solicitud_servicio=8/8; pago_servicio=8/8; invitado=207/207; mesa=27/27"
+}

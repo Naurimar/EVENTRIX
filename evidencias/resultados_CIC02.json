@@ -1,0 +1,233 @@
+﻿{
+    "fecha":  "2026-12-06 12:37:28",
+    "url":  "http://localhost:8080",
+    "total":  28,
+    "aprobadas":  28,
+    "fallidas":  0,
+    "pruebas":  [
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Inicio de sesión válido (cliente)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  203
+                    },
+                    {
+                        "id":  "CP-001",
+                        "caso":  "Inicio de sesión válido (proveedor)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  146
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Agregar 3 mesas de 10 personas",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  57
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Registrar invitado con datos válidos",
+                        "esperado":  "201",
+                        "obtenido":  "201",
+                        "resultado":  "APROBADA",
+                        "ms":  59
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Invitado sin nombre es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  42
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Estado RSVP inválido es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  19
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Confirmar asistencia (RSVP)",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  53
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Cambiar el invitado a otra mesa",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  49
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Primer invitado en mesa de capacidad 1",
+                        "esperado":  "201",
+                        "obtenido":  "201",
+                        "resultado":  "APROBADA",
+                        "ms":  40
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Segundo invitado en mesa llena es rechazado",
+                        "esperado":  "409/400",
+                        "obtenido":  "409",
+                        "resultado":  "APROBADA",
+                        "ms":  21
+                    },
+                    {
+                        "id":  "CP-011",
+                        "caso":  "Proveedor NO accede a los invitados del evento",
+                        "esperado":  "403/404",
+                        "obtenido":  "403",
+                        "resultado":  "APROBADA",
+                        "ms":  12
+                    },
+                    {
+                        "id":  "PERF-002",
+                        "caso":  "Registro de 200 invitados sin errores",
+                        "esperado":  "200 registrados",
+                        "obtenido":  "200 registrados",
+                        "resultado":  "APROBADA",
+                        "ms":  0
+                    },
+                    {
+                        "id":  "PERF-002",
+                        "caso":  "Listado de invitados con 200 registros responde en menos de 2000 ms",
+                        "esperado":  "\u003c 2000 ms y \u003e= 200 filas",
+                        "obtenido":  "74 ms, 202 filas",
+                        "resultado":  "APROBADA",
+                        "ms":  74
+                    },
+                    {
+                        "id":  "CP-009",
+                        "caso":  "Dos servicios de proveedores distintos generan dos solicitudes",
+                        "esperado":  "2 solicitudes PENDIENTE",
+                        "obtenido":  "2 solicitudes, código 200",
+                        "resultado":  "APROBADA",
+                        "ms":  63
+                    },
+                    {
+                        "id":  "CP-009",
+                        "caso":  "Los dos servicios pertenecen a proveedores distintos",
+                        "esperado":  "proveedores distintos",
+                        "obtenido":  "6 y 7",
+                        "resultado":  "APROBADA",
+                        "ms":  0
+                    },
+                    {
+                        "id":  "CP-009",
+                        "caso":  "Repetir el mismo servicio en el evento es rechazado",
+                        "esperado":  "400",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  17
+                    },
+                    {
+                        "id":  "CP-009",
+                        "caso":  "Cancelar solicitud de prueba SRV-000013",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  44
+                    },
+                    {
+                        "id":  "CP-009",
+                        "caso":  "Cancelar solicitud de prueba SRV-000014",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  32
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "El proveedor acepta la primera reserva del día",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  41
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "La segunda reserva del mismo servicio y día es rechazada",
+                        "esperado":  "400/409",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  12
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "Un tercer cliente ya no puede solicitar ese servicio ese día",
+                        "esperado":  "400/409",
+                        "obtenido":  "400",
+                        "resultado":  "APROBADA",
+                        "ms":  17
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "Solicitar la cancelación de la reserva aceptada",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  50
+                    },
+                    {
+                        "id":  "CP-007",
+                        "caso":  "El proveedor aprueba la cancelación",
+                        "esperado":  "200",
+                        "obtenido":  "200",
+                        "resultado":  "APROBADA",
+                        "ms":  45
+                    },
+                    {
+                        "id":  "LIMPIEZA",
+                        "caso":  "Eliminar evento de prueba 33",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  310
+                    },
+                    {
+                        "id":  "LIMPIEZA",
+                        "caso":  "Eliminar evento de prueba 34",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  53
+                    },
+                    {
+                        "id":  "LIMPIEZA",
+                        "caso":  "Eliminar evento de prueba 35",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  44
+                    },
+                    {
+                        "id":  "LIMPIEZA",
+                        "caso":  "Eliminar evento de prueba 36",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  37
+                    },
+                    {
+                        "id":  "LIMPIEZA",
+                        "caso":  "Eliminar evento de prueba 37",
+                        "esperado":  "200/204",
+                        "obtenido":  "204",
+                        "resultado":  "APROBADA",
+                        "ms":  39
+                    }
+                ]
+}

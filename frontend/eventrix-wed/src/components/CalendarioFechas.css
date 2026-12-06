@@ -1,0 +1,21 @@
+.evx-cal { display: grid; gap: 12px; padding: 14px; border: 1px solid #e3cdf5; border-radius: 18px; background: #fff; max-width: 460px; }
+.evx-cal-cab { display: flex; align-items: center; justify-content: space-between; }
+.evx-cal-cab button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 50%; color: #6a1b9a; background: #f3e8fb; cursor: pointer; }
+.evx-cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; }
+.evx-cal-dia-nombre { text-align: center; font-size: 0.78rem; font-weight: 700; color: #8a5bb0; }
+.evx-cal-dia { aspect-ratio: 1; border: 1px solid #ecdcf7; border-radius: 10px; color: #3a0a52; background: #fbf8fe; font-weight: 600; cursor: pointer; }
+.evx-cal-dia:hover:not(:disabled) { border-color: #9726bc; }
+.evx-cal-dia.on { color: #fff; border-color: transparent; background: linear-gradient(135deg, #5a1280, #9726bc); }
+.evx-cal-dia.bloq { color: #fff; border-color: transparent; background: #c0455a; }
+.evx-cal-dia:disabled { opacity: 0.45; cursor: not-allowed; }
+.evx-cal-dia.bloq:disabled { opacity: 0.9; }
+.evx-cal-leyenda { display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.82rem; }
+.evx-cal-leyenda i { display: inline-block; width: 12px; height: 12px; margin-right: 5px; border-radius: 4px; border: 1px solid #dcc5f1; background: #fbf8fe; vertical-align: -1px; }
+.evx-cal-leyenda i.on { background: #9726bc; border-color: #9726bc; }
+.evx-cal-leyenda i.bloq { background: #c0455a; border-color: #c0455a; }
+.evx-cal-nota { margin: 0; font-size: 0.85rem; opacity: 0.8; }
+.panel-admin[data-tema="oscuro"] .evx-cal { background: #3a2450; border-color: #6a4a85; }
+.panel-admin[data-tema="oscuro"] .evx-cal-dia { color: #f1e3fa; background: #4b2f66; border-color: #70508c; }
+.panel-admin[data-tema="oscuro"] .evx-cal-dia.on { background: linear-gradient(135deg, #8a2bd0, #b455e8); }
+.panel-admin[data-tema="oscuro"] .evx-cal-dia.bloq { background: #c0455a; }
+.panel-admin[data-tema="oscuro"] .evx-cal-cab button, .panel-admin[data-tema="oscuro"] 

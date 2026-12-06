@@ -1,0 +1,246 @@
+.configuracion-page {
+  color: #2b073d;
+}
+
+.configuracion-encabezado {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.configuracion-icono {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #8724b6;
+  background: #ead3f5;
+}
+
+.configuracion-encabezado h1 {
+  margin: 0 0 5px;
+  font-size: clamp(25px, 3vw, 34px);
+  color: #2b073d;
+}
+
+.configuracion-encabezado p,
+.configuracion-seccion-titulo p {
+  margin: 0;
+  color: #796386;
+  font-size: 14px;
+}
+
+.configuracion-seccion {
+  padding: 25px;
+  margin-bottom: 22px;
+  border: 1px solid #ead3f5;
+  border-radius: 17px;
+  background: #ffffff;
+  box-shadow: 0 6px 24px rgba(68, 10, 96, 0.06);
+}
+
+.configuracion-seccion-titulo {
+  margin-bottom: 22px;
+}
+
+.configuracion-seccion-titulo h2 {
+  margin: 0 0 6px;
+  color: #440a60;
+  font-size: 19px;
+}
+
+.configuracion-temas {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+
+.configuracion-tema {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 16px;
+  border: 2px solid #ead3f5;
+  border-radius: 13px;
+  background: #ffffff;
+  color: #440a60;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+
+.configuracion-tema:hover {
+  transform: translateY(-2px);
+  border-color: #9726bc;
+}
+
+.configuracion-tema.activo {
+  border-color: #9726bc;
+  background: #fcf8fe;
+}
+
+.configuracion-tema-vista {
+  width: 90px;
+  height: 76px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 9px;
+}
+
+.tema-vista-claro {
+  background: #f4e8fc;
+  color: #8724b6;
+}
+
+.tema-vista-oscuro {
+  background: #24132f;
+  color: #f4d06f;
+}
+
+.vista-linea {
+  height: 4px;
+  border-radius: 5px;
+}
+
+.tema-vista-claro .vista-linea {
+  background: #c69ad9;
+}
+
+.tema-vista-oscuro .vista-linea {
+  background: #79538d;
+}
+
+.vista-linea-uno {
+  width: 48px;
+}
+
+.vista-linea-dos {
+  width: 31px;
+}
+
+.configuracion-tema-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.configuracion-tema-info strong {
+  font-size: 14px;
+}
+
+.configuracion-tema-info small {
+  color: #796386;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.configuracion-check {
+  margin-left: auto;
+  flex-shrink: 0;
+  color: #8724b6;
+}
+
+.configuracion-guardado {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0;
+  color: #568044;
+  font-size: 12px;
+}
+
+.configuracion-colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.configuracion-colores span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #66536f;
+  font-size: 13px;
+}
+
+.configuracion-colores i {
+  width: 17px;
+  height: 17px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.color-morado {
+  background: #2b073d;
+}
+.color-violeta {
+  background: #9726bc;
+}
+.color-dorado {
+  background: #d4af37;
+}
+
+@media (max-width: 700px) {
+  .configuracion-seccion {
+    padding: 17px;
+  }
+
+  .configuracion-temas {
+    grid-template-columns: 1fr;
+  }
+
+  .configuracion-tema-vista {
+    width: 76px;
+  }
+}
+
+/* Tema oscuro */
+.panel-admin[data-tema="oscuro"] .configuracion-page {
+  color: #f4e8fc;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-encabezado h1,
+.panel-admin[data-tema="oscuro"] .configuracion-seccion-titulo h2 {
+  color: #f4e8fc;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-encabezado p,
+.panel-admin[data-tema="oscuro"] .configuracion-seccion-titulo p {
+  color: #c5b1d1;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-seccion {
+  background: #261633;
+  border-color: #503263;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-tema {
+  background: #30213f;
+  color: #f4e8fc;
+  border-color: #503263;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-tema.activo {
+  border-color: #bc45e3;
+  background: #3b254d;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-tema-info small,
+.panel-admin[data-tema="oscuro"] .configuracion-colores span {
+  color: #c5b1d1;
+}
+
+.panel-admin[data-tema="oscuro"] .configuracion-icono {
+  background: #503263;
+  color: #ead3f5;
+}
