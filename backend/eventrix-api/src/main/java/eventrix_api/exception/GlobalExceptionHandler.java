@@ -5,10 +5,12 @@ import jakarta.validation.ConstraintViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -16,6 +18,33 @@ import java.util.NoSuchElementException;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, Object>> manejarIntegridad(
+            org.springframework.dao.DataIntegrityViolationException excepcion) {
+
+        return construirRespuesta(
+                HttpStatus.CONFLICT,
+                "No se pudo completar la acción porque hay información relacionada que depende de este registro."
+        );
+    }
+
+    // Spring convierte las IllegalStateException lanzadas desde los repositorios
+    // en InvalidDataAccessApiUsageException. Las reglas de negocio (mesa llena,
+    // mesa de otro evento, etc.) deben responder 409 con su mensaje, no 500.
+    @ExceptionHandler(org.springframework.dao.InvalidDataAccessApiUsageException.class)
+    public ResponseEntity<Map<String, Object>> manejarReglaDeNegocio(
+            org.springframework.dao.InvalidDataAccessApiUsageException excepcion) {
+
+        Throwable causa = excepcion.getCause();
+        if (causa instanceof IllegalStateException || causa instanceof IllegalArgumentException) {
+            return construirRespuesta(
+                    causa instanceof IllegalStateException ? HttpStatus.CONFLICT : HttpStatus.BAD_REQUEST,
+                    causa.getMessage()
+            );
+        }
+        return manejarErrorGeneral(excepcion);
+    }
 
     @ExceptionHandler(NoSuchElementException.class)
     public ResponseEntity<Map<String, Object>> manejarNoEncontrado(
@@ -78,9 +107,39 @@ public class GlobalExceptionHandler {
         );
     }
 
+
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> manejarEstadoHttp(
+            ResponseStatusException excepcion) {
+
+        HttpStatus estado = HttpStatus.resolve(
+                excepcion.getStatusCode().value()
+        );
+
+        if (estado == null) {
+            estado = HttpStatus.INTERNAL_SERVER_ERROR;
+        }
+
+        String mensaje = excepcion.getReason() != null
+                ? excepcion.getReason()
+                : "Error en la solicitud";
+
+        return construirRespuesta(estado, mensaje);
+    }
+    // Un rol sin permiso (por ejemplo, un cliente que llama una ruta de administrador) recibe 403, no 500.
+    @ExceptionHandler(AccessDeniedException.class)
+    public ResponseEntity<Map<String, Object>> manejarAccesoDenegado(
+            AccessDeniedException excepcion) {
+        return construirRespuesta(HttpStatus.FORBIDDEN,
+                "No tienes permiso para realizar esta acción.");
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> manejarErrorGeneral(
             Exception excepcion) {
+        System.err.println("========== ERROR INTERNO EVENTRIX ==========");
+        excepcion.printStackTrace(System.err);
+        System.err.println("============================================");
 
         return construirRespuesta(
                 HttpStatus.INTERNAL_SERVER_ERROR,

@@ -29,6 +29,10 @@ import java.util.List;
 @EnableMethodSecurity
 public class SecurityConfig {
 
+    @org.springframework.beans.factory.annotation.Value("${eventrix.cors.origins:}")
+    private String corsOrigenes;
+
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
@@ -58,11 +62,16 @@ public class SecurityConfig {
 
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
+        // Orígenes permitidos: variable EVENTRIX_CORS_ORIGINS (separados por coma) + los de desarrollo.
+        java.util.List<String> origenes = new java.util.ArrayList<>(List.of(
                 "http://localhost:3000",
                 "http://localhost:5173",
                 "http://localhost:5174"
         ));
+        for (String o : corsOrigenes.split(",")) {
+            if (!o.isBlank()) origenes.add(o.trim());
+        }
+        configuration.setAllowedOrigins(origenes);
 
         configuration.setAllowedMethods(List.of(
                 "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
@@ -114,8 +123,15 @@ public class SecurityConfig {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/", "/error", "/api/auth/**", "/api/contacto/**").permitAll()
+.requestMatchers(HttpMethod.GET, "/api/v1/ubicaciones/**").permitAll()
+.requestMatchers(HttpMethod.GET, "/api/servicios/categorias").permitAll()
 .requestMatchers(HttpMethod.POST, "/api/solicitudes-proveedor").permitAll()
-.requestMatchers(HttpMethod.POST, "/api/solicitudes-proveedor/carga/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/solicitudes-proveedor/activar").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/solicitudes-proveedor/carga/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/solicitudes-proveedor/carga").permitAll()
+
+                .requestMatchers(HttpMethod.GET, "/api/servicios/imagen/**").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/stripe/webhook").permitAll()
                 .anyRequest().authenticated()
             )
 
