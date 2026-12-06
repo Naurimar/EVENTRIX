@@ -146,7 +146,7 @@ public class ContactoEmailService {
             if (respuesta.statusCode() < 200
                     || respuesta.statusCode() >= 300) {
                 throw new IllegalStateException(
-                        "Brevo no pudo enviar el correo. Codigo HTTP: "
+                        "Brevo no pudo enviar el correo. Código HTTP: "
                                 + respuesta.statusCode()
                 );
             }
