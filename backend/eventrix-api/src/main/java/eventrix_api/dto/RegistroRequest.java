@@ -9,6 +9,7 @@ public class RegistroRequest {
 
     @NotBlank(message = "El nombre es obligatorio")
     @Size(max = 100, message = "El nombre no puede superar 100 caracteres")
+    @Pattern(regexp = "(?:^$|^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ \'\\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$)", message = "El nombre solo admite letras y espacios")
     private String nombre;
 
     @NotBlank(message = "El correo es obligatorio")
@@ -26,6 +27,8 @@ public class RegistroRequest {
             message = "El tipo de cuenta debe ser CLIENTE o PROVEEDOR"
     )
     private String tipoCuenta;
+
+    private Integer idCiudad;
 
     public RegistroRequest() {
     }
@@ -61,4 +64,8 @@ public class RegistroRequest {
     public void setTipoCuenta(String tipoCuenta) {
         this.tipoCuenta = tipoCuenta;
     }
+
+    public Integer getIdCiudad() { return idCiudad; }
+
+    public void setIdCiudad(Integer idCiudad) { this.idCiudad = idCiudad; }
 }

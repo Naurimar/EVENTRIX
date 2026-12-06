@@ -1,24 +1,40 @@
 package eventrix_api.dto;
 
+import jakarta.validation.constraints.Pattern;
 public class SolicitudProveedorRequest {
 
     private String correo;
     private String tipoPersona;
 
     // Persona natural
+    @Pattern(regexp = "(?:^$|^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ \'\\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$)", message = "El nombre solo admite letras y espacios")
     private String nombreCompleto;
     private String tipoDocumentoTitular;
+    @Pattern(regexp = "(?:^$|^\\d{5,20}$)", message = "El documento solo admite números")
     private String numeroDocumentoTitular;
 
     // Persona juridica
+    @Pattern(regexp = "(?:^$|^\\d{5,15}$)", message = "El NIT solo admite números")
     private String nit;
+    @Pattern(regexp = "(?:^$|^\\d{1,1}$)", message = "El dígito de verificación debe ser un número")
     private String digitoVerificacion;
     private String razonSocial;
+    @Pattern(regexp = "(?:^$|^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+(?:[ \'\\-][A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+)*$)", message = "El nombre del representante solo admite letras y espacios")
     private String nombreRepresentante;
     private String tipoDocumentoRepresentante;
+    @Pattern(regexp = "(?:^$|^\\d{5,20}$)", message = "El documento del representante solo admite números")
     private String numeroDocumentoRepresentante;
+    @Pattern(regexp = "(?:^$|^\\d{7,15}$)", message = "El teléfono solo admite números (7 a 15 dígitos)")
 
     private String telefonoContacto;
+
+    private Integer idCiudad;
+
+    private java.util.List<Integer> categorias;
+
+    public java.util.List<Integer> getCategorias() { return categorias; }
+
+    public void setCategorias(java.util.List<Integer> categorias) { this.categorias = categorias; }
 
     public SolicitudProveedorRequest() {
     }
@@ -118,4 +134,8 @@ public class SolicitudProveedorRequest {
     public void setTelefonoContacto(String telefonoContacto) {
         this.telefonoContacto = telefonoContacto;
     }
+
+    public Integer getIdCiudad() { return idCiudad; }
+
+    public void setIdCiudad(Integer idCiudad) { this.idCiudad = idCiudad; }
 }
