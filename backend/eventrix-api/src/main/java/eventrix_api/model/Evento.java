@@ -42,6 +42,9 @@ public class Evento {
     @Column(name = "tematica", length = 80)
     private String tematica;
 
+    @Column(name = "ubicacion", length = 200)
+    private String ubicacion;
+
     @Column(name = "num_invitados", nullable = false)
     private Integer numInvitados = 0;
 

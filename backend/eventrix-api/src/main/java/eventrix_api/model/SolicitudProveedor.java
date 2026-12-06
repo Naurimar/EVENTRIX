@@ -24,6 +24,12 @@ public class SolicitudProveedor {
     @Column(name = "token_carga_expira")
     private LocalDateTime tokenCargaExpira;
 
+    @Column(name = "token_activacion_hash", length = 64)
+    private String tokenActivacionHash;
+
+    @Column(name = "token_activacion_expira")
+    private LocalDateTime tokenActivacionExpira;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_persona", nullable = false)
     private TipoPersona tipoPersona;
@@ -57,6 +63,16 @@ public class SolicitudProveedor {
 
     @Column(name = "telefono_contacto", length = 30)
     private String telefonoContacto;
+
+    @Column(name = "id_ciudad")
+    private Integer idCiudad;
+
+    @Column(name = "categorias_solicitadas", length = 200)
+    private String categoriasSolicitadas;
+
+    public String getCategoriasSolicitadas() { return categoriasSolicitadas; }
+
+    public void setCategoriasSolicitadas(String categoriasSolicitadas) { this.categoriasSolicitadas = categoriasSolicitadas; }
 
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_solicitud", nullable = false)
@@ -107,6 +123,11 @@ public class SolicitudProveedor {
 
     public LocalDateTime getTokenCargaExpira() { return tokenCargaExpira; }
     public void setTokenCargaExpira(LocalDateTime tokenCargaExpira) { this.tokenCargaExpira = tokenCargaExpira; }
+
+    public String getTokenActivacionHash() { return tokenActivacionHash; }
+    public void setTokenActivacionHash(String tokenActivacionHash) { this.tokenActivacionHash = tokenActivacionHash; }
+    public LocalDateTime getTokenActivacionExpira() { return tokenActivacionExpira; }
+    public void setTokenActivacionExpira(LocalDateTime tokenActivacionExpira) { this.tokenActivacionExpira = tokenActivacionExpira; }
 
     public TipoPersona getTipoPersona() { return tipoPersona; }
     public void setTipoPersona(TipoPersona tipoPersona) { this.tipoPersona = tipoPersona; }
@@ -185,4 +206,8 @@ public class SolicitudProveedor {
         COMPLETADO,
         ERROR
     }
+
+    public Integer getIdCiudad() { return idCiudad; }
+
+    public void setIdCiudad(Integer idCiudad) { this.idCiudad = idCiudad; }
 }

@@ -50,6 +50,9 @@ public class PerfilProveedor {
     @Column(name = "telefono_contacto", length = 30)
     private String telefonoContacto;
 
+    @Column(name = "id_ciudad")
+    private Integer idCiudad;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "estado_verificacion", nullable = false)
     private EstadoVerificacion estadoVerificacion = EstadoVerificacion.PENDIENTE;
@@ -194,4 +197,8 @@ public class PerfilProveedor {
         APROBADO,
         RECHAZADO
     }
+
+    public Integer getIdCiudad() { return idCiudad; }
+
+    public void setIdCiudad(Integer idCiudad) { this.idCiudad = idCiudad; }
 }

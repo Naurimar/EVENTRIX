@@ -31,6 +31,17 @@ public class Usuario {
     @Column(name = "fecha_registro")
     private LocalDateTime fechaRegistro;
 
+    @Column(name = "reset_token_hash", length = 64)
+    private String resetTokenHash;
+
+    @Column(name = "reset_token_expira")
+    private LocalDateTime resetTokenExpira;
+
+    @Column(name = "id_ciudad")
+    private Integer idCiudad;
+
+    @Column(name = "bienvenida_completada", nullable = false)
+    private Boolean bienvenidaCompletada = false;
     @ManyToOne(fetch = FetchType.EAGER, optional = false)
     @JoinColumn(name = "id_rol", nullable = false)
     private Rol rol;
@@ -94,6 +105,18 @@ public class Usuario {
         this.fechaRegistro = fechaRegistro;
     }
 
+    public Boolean getBienvenidaCompletada() {
+        return bienvenidaCompletada;
+    }
+
+    public void setBienvenidaCompletada(Boolean bienvenidaCompletada) {
+        this.bienvenidaCompletada = bienvenidaCompletada;
+    }
+    public String getResetTokenHash() { return resetTokenHash; }
+    public void setResetTokenHash(String v) { this.resetTokenHash = v; }
+    public LocalDateTime getResetTokenExpira() { return resetTokenExpira; }
+    public void setResetTokenExpira(LocalDateTime v) { this.resetTokenExpira = v; }
+
     public Rol getRol() {
         return rol;
     }
@@ -101,4 +124,8 @@ public class Usuario {
     public void setRol(Rol rol) {
         this.rol = rol;
     }
+
+    public Integer getIdCiudad() { return idCiudad; }
+
+    public void setIdCiudad(Integer idCiudad) { this.idCiudad = idCiudad; }
 }

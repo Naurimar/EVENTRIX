@@ -36,5 +36,12 @@ public class Cliente {
     @Column(name = "id_ciudad", nullable = false)
     private Integer idCiudad;
 
+    /** Solo para cuentas registradas (usuario): null en los clientes antiguos. */
+    @jakarta.persistence.Transient
+    private Boolean activo;
+
+    @jakarta.persistence.Transient
+    private String motivoDesactivacion;
+
 
 }
