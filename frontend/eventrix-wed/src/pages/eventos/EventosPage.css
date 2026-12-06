@@ -1,12 +1,11 @@
-
 /* ==========================================
    EVENTRIX — GESTIÓN DE EVENTOS
    ========================================== */
 
 .eventos-page {
   width: 100%;
-  color: #2B073D;
-  font-family: 'Inter', Arial, sans-serif;
+  color: #2b073d;
+  font-family: "Inter", Arial, sans-serif;
 }
 
 /* ENCABEZADO */
@@ -26,16 +25,16 @@
 }
 
 .eventos-titulo > svg {
-  color: #D4AF37;
+  color: #d4af37;
   flex-shrink: 0;
 }
 
 .eventos-titulo h1 {
   margin: 0 0 5px;
-  font-family: 'Poppins', 'Inter', sans-serif;
+  font-family: "Poppins", "Inter", sans-serif;
   font-weight: 700;
   font-size: clamp(24px, 2.5vw, 32px);
-  color: #2B073D;
+  color: #2b073d;
 }
 
 .eventos-titulo p {
@@ -56,11 +55,11 @@
   padding: 12px 20px;
   border: 0;
   border-radius: 9px;
-  background: linear-gradient(140deg, #B845DC, #8315A8);
-  color: #FFFFFF;
+  background: linear-gradient(140deg, #b845dc, #8315a8);
+  color: #ffffff;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 13px #440A6030;
+  box-shadow: 0 4px 13px #440a6030;
 }
 
 /* FILTROS HORIZONTALES */
@@ -84,11 +83,11 @@
   min-width: 0;
   width: 100%;
   min-height: 47px;
-  border: 1px solid #E5D3EF;
+  border: 1px solid #e5d3ef;
   border-radius: 9px;
-  background: #FFFFFF;
-  box-shadow: 0 3px 10px #440A6009;
-  color: #40224F;
+  background: #ffffff;
+  box-shadow: 0 3px 10px #440a6009;
+  color: #40224f;
 }
 
 .eventos-busqueda,
@@ -101,7 +100,7 @@
 
 .eventos-busqueda svg,
 .eventos-fecha svg {
-  color: #7E249E;
+  color: #7e249e;
   flex-shrink: 0;
 }
 
@@ -113,7 +112,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #40224F;
+  color: #40224f;
   font-family: inherit;
 }
 
@@ -127,22 +126,22 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  color: #7E249E;
+  color: #7e249e;
 }
 
 .eventos-filtros :is(select, input):focus-visible {
-  outline: 2px solid #9726BC;
+  outline: 2px solid #9726bc;
   outline-offset: 2px;
 }
 
 /* TABLA */
 
 .eventos-tabla-tarjeta {
-  background: #FFFFFF;
-  border: 1px solid #E9D9F1;
+  background: #ffffff;
+  border: 1px solid #e9d9f1;
   border-radius: 15px;
   overflow: hidden;
-  box-shadow: 0 7px 25px #440A6012;
+  box-shadow: 0 7px 25px #440a6012;
 }
 
 .eventos-tabla-scroll {
@@ -158,23 +157,23 @@
 
 .eventos-tabla th {
   padding: 17px 12px;
-  background: #F3E8FA;
-  color: #2B073D;
+  background: #f3e8fa;
+  color: #2b073d;
   font-size: 13px;
   font-weight: 700;
   white-space: nowrap;
-  border-bottom: 1px solid #E8D9F0;
+  border-bottom: 1px solid #e8d9f0;
 }
 
 .eventos-tabla td {
   padding: 15px 12px;
   font-size: 13px;
-  color: #45304F;
-  border-bottom: 1px solid #F1E8F6;
+  color: #45304f;
+  border-bottom: 1px solid #f1e8f6;
 }
 
 .eventos-tabla tbody tr:hover {
-  background: #FCF7FF;
+  background: #fcf7ff;
 }
 
 .eventos-tabla tbody tr:last-child td {
@@ -182,14 +181,14 @@
 }
 
 .eventos-nombre {
-  color: #2B073D !important;
+  color: #2b073d !important;
   font-weight: 700;
 }
 
 .eventos-vacio {
   text-align: center;
   padding: 35px 15px !important;
-  color: #86748E !important;
+  color: #86748e !important;
 }
 
 /* ESTADOS DE EVENTOS */
@@ -207,30 +206,30 @@
 
 /* VERDE */
 .evento-estado.confirmado {
-  background: #DDF5DC;
-  color: #267B3A;
+  background: #ddf5dc;
+  color: #267b3a;
 }
 
 /* VIOLETA */
 .evento-estado.preparacion {
-  background: #EBDDFF;
-  color: #7130A5;
+  background: #ebddff;
+  color: #7130a5;
 }
 
 /* AMARILLO */
 .evento-estado.pendiente {
-  background: #FFF0C6;
-  color: #99620A;
+  background: #fff0c6;
+  color: #99620a;
 }
 
 /* ROJO */
 .evento-estado.cancelado {
-  background: #FFE0E2;
-  color: #C9343D;
+  background: #ffe0e2;
+  color: #c9343d;
 }
 
 .evento-estado.otro {
-  background: #F0ECF3;
+  background: #f0ecf3;
   color: #655170;
 }
 
@@ -251,23 +250,23 @@
   border: 0;
   border-radius: 7px;
   background: transparent;
-  color: #6F168F;
+  color: #6f168f;
   cursor: pointer;
 }
 
 .eventos-acciones button:last-child {
-  color: #DC3545;
+  color: #dc3545;
 }
 
 .eventos-acciones button:hover {
-  background: #F3E8FA;
+  background: #f3e8fa;
 }
 
 /* PAGINACIÓN */
 
 .eventos-paginacion {
   padding: 15px 17px;
-  border-top: 1px solid #F0E5F5;
+  border-top: 1px solid #f0e5f5;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -284,12 +283,12 @@
 }
 
 .eventos-page .eventos-paginas button {
-  border: 1px solid #E6D7EE;
+  border: 1px solid #e6d7ee;
   border-radius: 7px;
   min-width: 33px;
   height: 33px;
-  background: #FFFFFF;
-  color: #62218A;
+  background: #ffffff;
+  color: #62218a;
   cursor: pointer;
   display: flex;
   justify-content: center;
@@ -297,9 +296,9 @@
 }
 
 .eventos-page .eventos-paginas button.activo {
-  color: #FFFFFF;
-  background: #440A60;
-  border-color: #440A60;
+  color: #ffffff;
+  background: #440a60;
+  border-color: #440a60;
 }
 
 .eventos-page button:disabled {
@@ -318,18 +317,18 @@
 }
 
 .eventos-error {
-  color: #AD2635;
-  background: #FFF0F1;
-  border: 1px solid #F6C8CD;
+  color: #ad2635;
+  background: #fff0f1;
+  border: 1px solid #f6c8cd;
 }
 
 .eventos-exito {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  color: #267B3A;
-  background: #E7F6E8;
-  border: 1px solid #C8EACA;
+  color: #267b3a;
+  background: #e7f6e8;
+  border: 1px solid #c8eaca;
 }
 
 .eventos-exito button {
@@ -345,7 +344,7 @@
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: #1C052BAB;
+  background: #1c052bab;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -358,7 +357,7 @@
   max-height: 92vh;
   overflow: auto;
   padding: 24px;
-  background: #FFFFFF;
+  background: #ffffff;
   border-radius: 16px;
   box-shadow: 0 25px 60px #0004;
 }
@@ -373,8 +372,8 @@
 
 .eventos-modal-cabecera h2 {
   margin: 0;
-  font-family: 'Poppins', 'Inter', sans-serif;
-  color: #2B073D;
+  font-family: "Poppins", "Inter", sans-serif;
+  color: #2b073d;
   font-size: 23px;
 }
 
@@ -399,7 +398,7 @@
   gap: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: #40224F;
+  color: #40224f;
 }
 
 .eventos-campos input,
@@ -407,21 +406,21 @@
   min-width: 0;
   width: 100%;
   padding: 11px 12px;
-  background: #FFFFFF;
-  border: 1px solid #E3D1EB;
+  background: #ffffff;
+  border: 1px solid #e3d1eb;
   border-radius: 9px;
   font: inherit;
-  color: #2B073D;
+  color: #2b073d;
 }
 
 .eventos-campos :is(input, select):focus {
-  outline: 2px solid #9726BC;
+  outline: 2px solid #9726bc;
   outline-offset: 1px;
 }
 
 .eventos-campos small {
   font-size: 11px;
-  color: #86748E;
+  color: #86748e;
   font-weight: 400;
 }
 
@@ -445,20 +444,20 @@
 }
 
 .eventos-page .eventos-modal-botones .secundario {
-  background: #FFFFFF;
+  background: #ffffff;
   color: #653875;
-  border: 1px solid #DDCDE8;
+  border: 1px solid #ddcde8;
 }
 
 .eventos-page .eventos-modal-botones .primario {
-  background: linear-gradient(135deg, #B743D8, #8315A8);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, #b743d8, #8315a8);
+  color: #ffffff;
   border: 0;
 }
 
 .eventos-page .eventos-modal-botones .peligro {
-  background: #C9343D;
-  color: #FFFFFF;
+  background: #c9343d;
+  color: #ffffff;
   border: 0;
 }
 
@@ -476,21 +475,21 @@
   gap: 7px;
   margin: 0;
   padding: 12px;
-  border: 1px solid #F0E5F5;
+  border: 1px solid #f0e5f5;
   border-radius: 9px;
 }
 
 .eventos-confirmacion {
   text-align: center;
-  color: #4A3A55;
+  color: #4a3a55;
 }
 
 .eventos-confirmacion > svg {
-  color: #C9343D;
+  color: #c9343d;
 }
 
 .eventos-confirmacion small {
-  color: #86748E;
+  color: #86748e;
 }
 
 /* TABLETS */
@@ -537,5 +536,153 @@
 
   .eventos-modal {
     padding: 18px;
+  }
+}
+
+/* EVENTRIX — TARJETAS DE EVENTOS */
+.eventos-listado-tarjetas {
+  width: 100%;
+}
+.eventos-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr));
+  gap: 20px;
+}
+.evento-card {
+  overflow: hidden;
+  border: 1px solid #e9d9f1;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 7px 24px #440a6010;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.evento-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 28px #440a601c;
+}
+.evento-card-franja {
+  min-height: 76px;
+  padding: 17px 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(120deg, #f7eafb, #f0e3f8);
+}
+.evento-card-icono {
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #8424a5;
+  background: #fff;
+}
+.evento-card-id {
+  color: #765882;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.evento-card-contenido {
+  padding: 18px;
+}
+.evento-card-titulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.evento-card-titulo h3 {
+  margin: 0 0 5px;
+  color: #2b073d;
+  font-size: 17px;
+  line-height: 1.3;
+}
+.evento-card-titulo p {
+  margin: 0;
+  color: #806d89;
+  font-size: 13px;
+}
+.evento-card-datos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px 12px;
+  margin-top: 20px;
+}
+.evento-card-datos p {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  color: #8424a5;
+  min-width: 0;
+}
+.evento-card-datos p span {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  color: #45304f;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.evento-card-datos strong {
+  color: #907e98;
+  font-size: 11px;
+  font-weight: 600;
+}
+.evento-card-tematica {
+  margin: 16px 0 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #fbf7fd;
+  color: #655170;
+  font-size: 12px;
+}
+.evento-card-acciones {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 19px;
+  padding-top: 14px;
+  border-top: 1px solid #f0e5f5;
+}
+.eventos-page .evento-card-acciones button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 8px 10px;
+  border: 1px solid #e6d7ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #70208e;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.eventos-page .evento-card-acciones button:hover {
+  background: #f8f0fb;
+}
+.eventos-page .evento-card-acciones .evento-card-eliminar {
+  color: #c9343d;
+  border-color: #f2d5d8;
+}
+.eventos-estado-listado {
+  padding: 42px 18px;
+  text-align: center;
+  border: 1px dashed #ddcde8;
+  border-radius: 14px;
+  color: #806d89;
+  background: #fff;
+}
+@media (max-width: 520px) {
+  .evento-card-datos {
+    grid-template-columns: 1fr 1fr;
+  }
+  .evento-card-titulo {
+    flex-direction: column;
   }
 }
