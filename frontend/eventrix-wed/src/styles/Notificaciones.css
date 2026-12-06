@@ -1,0 +1,177 @@
+.ev-toast-contenedor {
+  position: fixed;
+  top: 22px;
+  right: 22px;
+  z-index: 10050;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  width: min(410px, calc(100vw - 28px));
+  pointer-events: none;
+}
+
+.ev-toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 16px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-left: 4px solid #b99a50;
+  border-radius: 13px;
+  background: #211735;
+  color: #fff;
+  box-shadow: 0 12px 35px rgba(20, 10, 35, .28);
+  font-size: 14px;
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: ev-toast-entrada .22s ease-out;
+}
+
+.ev-toast span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+
+.ev-toast button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #e8def7;
+  cursor: pointer;
+  padding: 4px;
+}
+
+.ev-toast-success > svg { color: #d8b76f; }
+.ev-toast-error { border-left-color: #b99be6; }
+.ev-toast-error > svg { color: #d8b76f; }
+.ev-toast-warning { border-left-color: #d7ad55; }
+.ev-toast-warning > svg { color: #e9c36f; }
+.ev-toast-info > svg { color: #d8b76f; }
+
+.ev-confirm-fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(15, 9, 25, .68);
+  backdrop-filter: blur(4px);
+}
+
+.ev-confirm-modal {
+  width: min(440px, 100%);
+  padding: 28px;
+  border: 1px solid rgba(190, 159, 91, .35);
+  border-radius: 19px;
+  background: #211735;
+  color: #fff;
+  box-shadow: 0 24px 75px rgba(0,0,0,.35);
+  animation: ev-modal-entrada .2s ease-out;
+}
+
+.ev-confirm-icono {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 17px;
+  border-radius: 16px;
+  background: rgba(207, 169, 91, .14);
+  color: #d8b76f;
+}
+
+.ev-confirm-modal h2 {
+  margin: 0 0 10px;
+  color: #fff;
+  font-size: 21px;
+}
+
+.ev-confirm-modal p {
+  margin: 0;
+  color: #d7cfe3;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.ev-confirm-acciones {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.ev-confirm-acciones button {
+  min-height: 42px;
+  padding: 0 19px;
+  border-radius: 10px;
+  font-weight: 650;
+  cursor: pointer;
+  transition: transform .15s ease, opacity .15s ease;
+}
+
+.ev-confirm-acciones button:hover {
+  transform: translateY(-1px);
+}
+
+.ev-confirm-cancelar {
+  border: 1px solid rgba(255,255,255,.2);
+  background: transparent;
+  color: #eee8f7;
+}
+
+.ev-confirm-aceptar {
+  border: 1px solid #c4a45f;
+  background: linear-gradient(135deg, #7250a6, #503278);
+  color: #fff;
+}
+
+@keyframes ev-toast-entrada {
+  from { opacity: 0; transform: translateX(14px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes ev-modal-entrada {
+  from { opacity: 0; transform: translateY(9px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@media (max-width: 520px) {
+  .ev-toast-contenedor {
+    top: 12px;
+    right: 14px;
+    width: calc(100vw - 28px);
+  }
+
+  .ev-confirm-modal { padding: 23px; }
+  .ev-confirm-acciones { flex-direction: column-reverse; }
+  .ev-confirm-acciones button { width: 100%; }
+}
+/* Ventana unica de avisos (crear, editar, eliminar, errores) */
+.ev-aviso-modal { text-align: center; align-items: center; }
+.ev-aviso-modal .ev-confirm-icono { margin-left: auto; margin-right: auto; }
+.ev-aviso-modal .ev-confirm-acciones { justify-content: center; }
+.ev-aviso-success { background: rgba(207, 169, 91, .16); color: #d8b76f; }
+.ev-aviso-error { background: rgba(207, 169, 91, .16); color: #d8b76f; }
+.ev-aviso-warning { background: rgba(207, 169, 91, .16); color: #d8b76f; }
+.ev-aviso-info { background: rgba(114, 80, 166, .20); color: #b99be6; }
+
+.ev-aviso-lista { margin: 14px 0 0; padding: 12px 16px 12px 32px; border-radius: 12px; background: rgba(114, 80, 166, .22); color: #f1e6c8; font-size: 14px; line-height: 1.7; text-align: left; }
+.ev-aviso-lista li::marker { color: #d8b76f; }
+
+/* Campo con datos pendientes: borde dorado de la plataforma */
+.evx-campo-invalido { outline: 2px solid #d8b76f; outline-offset: 2px; border-radius: 12px; }
+
+.ev-estado-motivo { display: grid; gap: 6px; margin-top: 16px; color: #d7cfe3; font-size: 13px; text-align: left; }
+.ev-estado-motivo span { font-weight: 650; color: #fff; }
+.ev-estado-motivo textarea { width: 100%; padding: 11px 13px; border: 1px solid rgba(190, 159, 91, .45); border-radius: 12px; background: rgba(255,255,255,.06); color: #fff; font: inherit; resize: vertical; }
+.ev-estado-motivo textarea:focus { outline: 2px solid #d8b76f; outline-offset: 1px; }
+.ev-estado-motivo small { color: #bda5f5; }
+.ev-confirm-aceptar:disabled { opacity: .5; cursor: not-allowed; }
+.ev-toast-lista{margin:8px 0 0;padding:8px 12px 8px 24px;font-size:13px;line-height:1.5}
+
+/* Mensaje debajo del campo que falta o tiene mal el formato */
+.evx-msg-campo { margin: 4px 2px 10px; padding: 6px 10px; border-left: 3px solid #d8b76f; border-radius: 6px; background: rgba(216, 183, 111, .18); color: #4a1768; font-size: 12.5px; font-weight: 600; line-height: 1.35; text-align: left; animation: ev-toast-entrada .18s ease-out; }
