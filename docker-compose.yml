@@ -1,0 +1,66 @@
+# Despliegue completo de EVENTRIX:  docker compose up -d --build
+# Antes: copia .env.example a .env y complétalo (ver docs/GUIA_DESPLIEGUE.md).
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME:-eventrix}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Se importa solo la primera vez (base vacía). Genera este archivo con base-de-datos/exportar-base-de-datos.ps1
+      - ./base-de-datos/eventrix_completo.sql:/docker-entrypoint-initdb.d/01_eventrix.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_PASSWORD}"]
+      interval: 10s
+      retries: 10
+
+  mongo:
+    image: mongo:7
+    restart: unless-stopped
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend/eventrix-api
+    restart: unless-stopped
+    depends_on:
+      mysql: { condition: service_healthy }
+    environment:
+      DB_HOST: mysql
+      DB_NAME: ${DB_NAME:-eventrix}
+      DB_USER: root
+      DB_PASSWORD: ${DB_PASSWORD}
+      MONGO_URI: mongodb://mongo:27017/eventrix_analytics
+      JWT_SECRET: ${JWT_SECRET}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GMAIL_USERNAME: ${GMAIL_USERNAME:-}
+      GMAIL_APP_PASSWORD: ${GMAIL_APP_PASSWORD:-}
+      APP_URL: ${APP_URL}
+      EVENTRIX_CORS_ORIGINS: ${APP_URL}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      EVENTRIX_COMISION_PCT: ${EVENTRIX_COMISION_PCT:-10}
+      EVENTRIX_ANTICIPO_PCT: ${EVENTRIX_ANTICIPO_PCT:-50}
+    volumes:
+      - documentos:/data/documentos
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend/eventrix-wed
+      args:
+        VITE_API_URL: ${API_URL}
+        VITE_GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+    restart: unless-stopped
+    depends_on: [backend]
+    ports:
+      - "80:80"
+
+volumes:
+  mysql_data:
+  mongo_data:
+  documentos:
