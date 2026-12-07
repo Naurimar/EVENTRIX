@@ -30,6 +30,13 @@ public class SolicitudServicioService {
     private final ServicioProveedorService base;
     private final NotificacionService notificaciones;
 
+    @org.springframework.beans.factory.annotation.Value("${eventrix.plazos.respuesta-horas:48}")
+    private int plazoRespuestaHoras;
+    @org.springframework.beans.factory.annotation.Value("${eventrix.plazos.respuesta-cancelacion-horas:24}")
+    private int plazoRespuestaCancelacionHoras;
+    @org.springframework.beans.factory.annotation.Value("${eventrix.plazos.cancelacion-dias:7}")
+    private int plazoCancelacionDias;
+
     public SolicitudServicioService(JdbcTemplate jdbc, ServicioProveedorService base,
                                     NotificacionService notificaciones) {
         this.jdbc = jdbc;
@@ -49,6 +56,63 @@ public class SolicitudServicioService {
         } catch (Exception e) {
             System.err.println("No se pudo crear la notificación: " + e.getMessage());
         }
+    }
+
+    private static final java.time.format.DateTimeFormatter DIA = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy");
+    private static final java.time.format.DateTimeFormatter DIA_HORA = java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+    private static String dia(java.time.LocalDate d) { return d.format(DIA); }
+
+    /** El conector de MySQL entrega las fechas con hora como Timestamp o como LocalDateTime, según la versión. */
+    private static java.time.LocalDateTime fechaHora(Object t) {
+        if (t instanceof java.sql.Timestamp ts) return ts.toLocalDateTime();
+        if (t instanceof java.time.LocalDateTime l) return l;
+        return null;
+    }
+
+    private static String diaHora(Object t) {
+        java.time.LocalDateTime l = fechaHora(t);
+        return l == null ? String.valueOf(t) : l.format(DIA_HORA);
+    }
+
+    /** Lee un plazo guardado en la solicitud y lo devuelve ya formateado para mostrarlo en un aviso. */
+    private String plazoDe(Integer id, String columna) {
+        Object v = jdbc.queryForObject("SELECT " + columna + " FROM solicitud_servicio WHERE id_solicitud = ?", Object.class, id);
+        return v == null ? "" : diaHora(v);
+    }
+
+    /** Fechas y plazos de una fila, listos para el frontend, y si todavía se puede cancelar o cambiar la fecha. */
+    private void completar(Map<String, Object> f) {
+        for (String k : List.of("limiteRespuesta", "cancelacionLimite", "cambioFechaLimite")) {
+            java.time.LocalDateTime l = fechaHora(f.get(k));
+            if (l != null) f.put(k, l.toString());
+        }
+        if (f.get("cambioFechaNueva") != null) f.put("cambioFechaNueva", fechaDe(f.get("cambioFechaNueva")).toString());
+        java.time.LocalDate hasta = fechaDe(f.get("fechaServicio")).minusDays(plazoCancelacionDias);
+        f.put("modificableHasta", hasta.toString());
+        f.put("modificable", !java.time.LocalDate.now().isAfter(hasta));
+    }
+
+    private void exigirDentroDelPlazo(java.time.LocalDate fechaServicio, String accion) {
+        java.time.LocalDate hasta = fechaServicio.minusDays(plazoCancelacionDias);
+        if (java.time.LocalDate.now().isAfter(hasta)) {
+            throw mal("Ya no se puede " + accion + ": faltan menos de " + plazoCancelacionDias
+                    + " días para el servicio (fecha límite: " + dia(hasta) + ") y el proveedor ya tiene todo preparado. "
+                    + "Si tienes un inconveniente, comunícate directamente con el proveedor.");
+        }
+    }
+
+    /** ¿Otra reserva aceptada ocupa esa fecha? En lugares y espacios también cuenta el día anterior y el posterior. */
+    private boolean ocupadaPorOtra(int idServicio, java.time.LocalDate fecha, int idExcluida) {
+        List<java.time.LocalDate> reservadas = jdbc.query("""
+                SELECT DISTINCT fecha_servicio FROM solicitud_servicio
+                WHERE id_servicio = ? AND estado IN ('CONFIRMADA','EN_EJECUCION') AND id_solicitud <> ?
+                """, (rs, i) -> rs.getDate(1).toLocalDate(), idServicio, idExcluida);
+        int holgura = base.esEspacio(idServicio) ? 1 : 0;
+        for (java.time.LocalDate r : reservadas) {
+            if (!fecha.isBefore(r.minusDays(holgura)) && !fecha.isAfter(r.plusDays(holgura))) return true;
+        }
+        return false;
     }
 
     // ---------- el evento debe ser del cliente ----------
@@ -143,9 +207,11 @@ public class SolicitudServicioService {
 
             jdbc.update("""
                     INSERT INTO solicitud_servicio
-                      (id_evento, id_servicio, id_plantilla, cantidad, fecha_servicio, hora_inicio, precio_unitario, estado)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDIENTE')
-                    """, idEvento, idServicio, idPlantilla, cantidad, ev.get("fecha"), ev.get("hora_inicio"), precioAplicado);
+                      (id_evento, id_servicio, id_plantilla, cantidad, fecha_servicio, hora_inicio, precio_unitario, estado, limite_respuesta)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'PENDIENTE',
+                            GREATEST(LEAST(DATE_ADD(NOW(), INTERVAL ? HOUR), TIMESTAMP(?)), DATE_ADD(NOW(), INTERVAL 1 HOUR)))
+                    """, idEvento, idServicio, idPlantilla, cantidad, ev.get("fecha"), ev.get("hora_inicio"), precioAplicado,
+                    plazoRespuestaHoras, ev.get("fecha"));
             Integer id = jdbc.queryForObject("SELECT LAST_INSERT_ID()", Integer.class);
 
             Map<String, Object> r = new LinkedHashMap<>();
@@ -156,7 +222,8 @@ public class SolicitudServicioService {
             creadas.add(r);
 
             avisar((Integer) s.get("id_usuario"), "Nueva solicitud de servicio",
-                    "Tienes una solicitud para «" + s.get("nombre") + "» en el evento «" + ev.get("nombre") + "».", id);
+                    "Tienes una solicitud para «" + s.get("nombre") + "» en el evento «" + ev.get("nombre") + "». "
+                            + "Respóndela antes del " + plazoDe(id, "limite_respuesta") + "; si no, se rechazará automáticamente.", id);
         }
         return creadas;
     }
@@ -211,6 +278,10 @@ public class SolicitudServicioService {
                        sl.precio_unitario AS precioUnitario, (sl.cantidad * sl.precio_unitario) AS subtotal,
                        sl.estado, sl.motivo, sl.calificacion, sl.fecha_servicio AS fechaServicio,
                        sl.cancelacion_estado AS cancelacionEstado, sl.cancelacion_motivo AS cancelacionMotivo,
+                       sl.limite_respuesta AS limiteRespuesta, sl.cancelacion_respuesta AS cancelacionRespuesta,
+                       sl.cancelacion_limite AS cancelacionLimite, sl.cambio_fecha_estado AS cambioFechaEstado,
+                       sl.cambio_fecha_nueva AS cambioFechaNueva, sl.cambio_fecha_motivo AS cambioFechaMotivo,
+                       sl.cambio_fecha_respuesta AS cambioFechaRespuesta, sl.cambio_fecha_limite AS cambioFechaLimite,
                        (SELECT r2.nombre_rol FROM usuario u2 JOIN rol r2 ON r2.id_rol = u2.id_rol WHERE u2.id_usuario = sl.cancelacion_por) AS cancelacionPorRol,
                        (SELECT COALESCE(SUM(p.monto),0) FROM pago_servicio p WHERE p.id_solicitud = sl.id_solicitud AND p.estado = 'CONFIRMADO') AS pagado,
                        COALESCE(NULLIF(pp.razon_social,''), pp.nombre_completo, up.nombre) AS proveedor
@@ -225,6 +296,7 @@ public class SolicitudServicioService {
         for (Map<String, Object> f : filas) {
             f.put("codigo", codigo(f.get("idSolicitud")));
             f.put("saldo", ((BigDecimal) f.get("subtotal")).subtract((BigDecimal) f.get("pagado")).max(BigDecimal.ZERO));
+            completar(f);
         }
 
         int pend = 0, conf = 0, rech = 0, canc = 0, ejec = 0, fin = 0;
@@ -300,21 +372,26 @@ public class SolicitudServicioService {
         if (!"PENDIENTE".equals(s.get("estado"))) throw mal("Esta solicitud ya fue respondida");
         if (!Set.of("CONFIRMADA", "RECHAZADA").contains(estado)) throw mal("Estado no válido");
 
-        if ("CONFIRMADA".equals(estado)) {
-            java.time.LocalDate dia = fechaDe(s.get("fecha_servicio"));
-            Integer ocupado = jdbc.queryForObject("""
-                    SELECT COUNT(*) FROM solicitud_servicio
-                    WHERE id_servicio = ? AND estado IN ('CONFIRMADA','EN_EJECUCION') AND id_solicitud <> ?
-                      AND fecha_servicio = ?
-                    """, Integer.class, s.get("id_servicio"), id, java.sql.Date.valueOf(dia));
-            if (ocupado != null && ocupado > 0) throw mal("Ya aceptaste este servicio para ese día con otro cliente.");
+        Boolean vencida = jdbc.queryForObject(
+                "SELECT limite_respuesta IS NOT NULL AND limite_respuesta <= NOW() FROM solicitud_servicio WHERE id_solicitud = ?",
+                Boolean.class, id);
+        if (Boolean.TRUE.equals(vencida)) {
+            throw mal("El plazo para responder esta solicitud terminó. El sistema la rechazará automáticamente en unos minutos.");
+        }
+
+        int idServicio = ((Number) s.get("id_servicio")).intValue();
+        java.time.LocalDate diaServicio = fechaDe(s.get("fecha_servicio"));
+        if ("CONFIRMADA".equals(estado) && ocupadaPorOtra(idServicio, diaServicio, id)) {
+            throw mal("Ya aceptaste este servicio para esa fecha con otro cliente (en lugares y espacios también cuentan el día anterior y el posterior).");
         }
 
         String m = motivo == null || motivo.isBlank() ? null : motivo.trim().substring(0, Math.min(motivo.trim().length(), 300));
-        jdbc.update("UPDATE solicitud_servicio SET estado=?, motivo=? WHERE id_solicitud=?", estado, m, id);
+        jdbc.update("UPDATE solicitud_servicio SET estado=?, motivo=?, limite_respuesta=NULL WHERE id_solicitud=?", estado, m, id);
         if ("CONFIRMADA".equals(estado)) {
             // Al aceptar, el servicio se desactiva ese día (en espacios, también el anterior y el posterior).
-            base.bloquearAlConfirmar(((Number) s.get("id_servicio")).intValue(), fechaDe(s.get("fecha_servicio")));
+            base.bloquearAlConfirmar(idServicio, diaServicio);
+            // Las demás solicitudes que quedaron sobre esa fecha se rechazan y se avisa a esos clientes.
+            rechazarCompetidoras(idServicio, String.valueOf(s.get("servicio")), diaServicio, id);
         }
 
         avisar((Integer) s.get("id_cliente"),
@@ -408,17 +485,21 @@ public class SolicitudServicioService {
         }
         String estadoCanc = jdbc.queryForObject("SELECT COALESCE(cancelacion_estado,'') FROM solicitud_servicio WHERE id_solicitud=?", String.class, id);
         if ("SOLICITADA".equals(estadoCanc)) throw mal("Ya hay una solicitud de cancelación en revisión.");
+        // El cliente solo puede cancelar mientras falten más días que el plazo: después el proveedor ya tiene todo preparado.
+        if (cliente) exigirDentroDelPlazo(fechaDe(s.get("fecha_servicio")), "cancelar esta reserva");
         String razon = motivo == null ? "" : motivo.trim();
         if (razon.length() < 10) throw mal("Cuéntanos la razón de la cancelación (mínimo 10 caracteres).");
         if (razon.length() > 300) razon = razon.substring(0, 300);
         jdbc.update("""
-                UPDATE solicitud_servicio SET cancelacion_estado='SOLICITADA', cancelacion_motivo=?, cancelacion_por=?, cancelacion_en=NOW()
+                UPDATE solicitud_servicio SET cancelacion_estado='SOLICITADA', cancelacion_motivo=?, cancelacion_por=?, cancelacion_en=NOW(),
+                       cancelacion_respuesta=NULL, cancelacion_limite=DATE_ADD(NOW(), INTERVAL ? HOUR)
                 WHERE id_solicitud=?
-                """, razon, u.getId(), id);
+                """, razon, u.getId(), plazoRespuestaCancelacionHoras, id);
         String quien = cliente ? "El cliente" : "El proveedor";
         Integer otro = cliente ? (Integer) s.get("id_proveedor") : (Integer) s.get("id_cliente");
         avisar(otro, "Solicitud de cancelación",
-                quien + " pidió cancelar «" + s.get("servicio") + "». Puedes aceptar o rechazar la cancelación.", id);
+                quien + " pidió cancelar «" + s.get("servicio") + "». Puedes aceptar o rechazar la cancelación; responde antes del "
+                        + plazoDe(id, "cancelacion_limite") + ". Si no hay respuesta, la revisará el administrador.", id);
         for (Integer admin : administradores()) {
             avisar(admin, "Cancelación por revisar",
                     quien + " pidió cancelar «" + s.get("servicio") + "» del evento «" + s.get("evento") + "». Razón: " + razon, id);
@@ -427,7 +508,7 @@ public class SolicitudServicioService {
 
     /** Resuelve la cancelación: la aprueba el administrador o la otra parte; rechazarla deja la reserva como estaba. */
     @Transactional
-    public void resolverCancelacion(Integer id, String accion, Authentication auth) {
+    public void resolverCancelacion(Integer id, String accion, String motivo, Authentication auth) {
         Usuario u = base.usuario(auth);
         Map<String, Object> s = cargar(id);
         boolean admin = "ADMINISTRADOR".equals(base.rol(u));
@@ -442,19 +523,229 @@ public class SolicitudServicioService {
         if (!admin && u.getId().equals(solicitante)) throw prohibido("La cancelación debe resolverla la otra parte o el administrador");
         boolean aprobar = "ACEPTAR".equalsIgnoreCase(accion) || "APROBAR".equalsIgnoreCase(accion);
         if (!aprobar && !"RECHAZAR".equalsIgnoreCase(accion)) throw mal("Acción no válida");
+        String razon = motivo == null ? "" : motivo.trim();
+        if (!aprobar && !admin && razon.length() < 10) {
+            throw mal("Cuéntale a la otra parte por qué no se puede cancelar (mínimo 10 caracteres).");
+        }
+        if (razon.length() > 300) razon = razon.substring(0, 300);
         if (aprobar) {
             jdbc.update("""
                     UPDATE solicitud_servicio SET estado='CANCELADA', cancelacion_estado='APROBADA',
                            motivo=CONCAT('Cancelada: ', COALESCE(cancelacion_motivo,'')) WHERE id_solicitud=?
                     """, id);
         } else {
-            jdbc.update("UPDATE solicitud_servicio SET cancelacion_estado='RECHAZADA' WHERE id_solicitud=?", id);
+            jdbc.update("UPDATE solicitud_servicio SET cancelacion_estado='RECHAZADA', cancelacion_respuesta=? WHERE id_solicitud=?",
+                    razon.isEmpty() ? null : razon, id);
         }
+        jdbc.update("UPDATE solicitud_servicio SET cancelacion_limite=NULL WHERE id_solicitud=?", id);
         String resultado = aprobar ? "aprobada: la reserva fue cancelada y la fecha quedó libre" : "rechazada: la reserva sigue vigente";
-        String msg = "La cancelación de «" + s.get("servicio") + "» fue " + resultado + ".";
+        String msg = "La cancelación de «" + s.get("servicio") + "» fue " + resultado + "."
+                + (!aprobar && !razon.isEmpty() ? " Motivo: " + razon : "");
         avisar((Integer) s.get("id_cliente"), "Cancelación " + (aprobar ? "aprobada" : "rechazada"), msg, id);
         avisar((Integer) s.get("id_proveedor"), "Cancelación " + (aprobar ? "aprobada" : "rechazada"), msg, id);
     }
+
+    // ---------- fecha ocupada: se avisa a quienes pidieron una fecha que otro cliente ya reservó ----------
+    private void rechazarCompetidoras(int idServicio, String servicio, java.time.LocalDate fecha, int idExcluida) {
+        int holgura = base.esEspacio(idServicio) ? 1 : 0;
+        java.sql.Date desde = java.sql.Date.valueOf(fecha.minusDays(holgura));
+        java.sql.Date hasta = java.sql.Date.valueOf(fecha.plusDays(holgura));
+        String motivo = "Fecha ocupada: el proveedor aceptó otra reserva para esa fecha.";
+
+        List<Map<String, Object>> otras = jdbc.queryForList("""
+                SELECT sl.id_solicitud, sl.fecha_servicio, e.id_usuario AS id_cliente, e.nombre AS evento
+                FROM solicitud_servicio sl JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.id_servicio = ? AND sl.estado = 'PENDIENTE' AND sl.id_solicitud <> ?
+                  AND sl.fecha_servicio BETWEEN ? AND ?
+                """, idServicio, idExcluida, desde, hasta);
+        for (Map<String, Object> o : otras) {
+            Integer idOtra = ((Number) o.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET estado='RECHAZADA', motivo=?, limite_respuesta=NULL WHERE id_solicitud=?", motivo, idOtra);
+            avisar((Integer) o.get("id_cliente"), "Fecha ocupada",
+                    "La fecha " + dia(fechaDe(o.get("fecha_servicio"))) + " de «" + servicio + "» ya está ocupada: el proveedor aceptó otra reserva. "
+                            + "Tu solicitud para el evento «" + o.get("evento") + "» se cerró. Puedes elegir otra fecha u otro proveedor; tus demás servicios siguen igual.",
+                    idOtra);
+        }
+
+        List<Map<String, Object>> cambios = jdbc.queryForList("""
+                SELECT sl.id_solicitud, sl.cambio_fecha_nueva, e.id_usuario AS id_cliente, e.nombre AS evento
+                FROM solicitud_servicio sl JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.id_servicio = ? AND sl.cambio_fecha_estado = 'SOLICITADO' AND sl.id_solicitud <> ?
+                  AND sl.cambio_fecha_nueva BETWEEN ? AND ?
+                """, idServicio, idExcluida, desde, hasta);
+        for (Map<String, Object> c : cambios) {
+            Integer idOtra = ((Number) c.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET cambio_fecha_estado='RECHAZADO', cambio_fecha_respuesta=?, cambio_fecha_limite=NULL WHERE id_solicitud=?",
+                    motivo, idOtra);
+            avisar((Integer) c.get("id_cliente"), "Fecha ocupada",
+                    "La fecha " + dia(fechaDe(c.get("cambio_fecha_nueva"))) + " que pediste para «" + servicio + "» ya está ocupada: el proveedor aceptó otra reserva. "
+                            + "Tu reserva del evento «" + c.get("evento") + "» conserva su fecha original; puedes pedir otra fecha.",
+                    idOtra);
+        }
+    }
+
+    // ---------- cliente: pedir un cambio de fecha ----------
+    @Transactional
+    public void solicitarCambioFecha(Integer id, String fechaTexto, String motivo, Authentication auth) {
+        Usuario u = base.usuario(auth);
+        Map<String, Object> s = cargar(id);
+        if (!u.getId().equals(s.get("id_cliente"))) throw prohibido("Solo el cliente de esta reserva puede pedir el cambio de fecha");
+        String estado = String.valueOf(s.get("estado"));
+        if (!Set.of("PENDIENTE", "CONFIRMADA").contains(estado)) {
+            throw mal("Solo se puede cambiar la fecha de reservas pendientes o aceptadas que aún no empiezan.");
+        }
+        Map<String, Object> c = jdbc.queryForMap(
+                "SELECT COALESCE(cambio_fecha_estado,'') AS ce, COALESCE(cancelacion_estado,'') AS ca FROM solicitud_servicio WHERE id_solicitud = ?", id);
+        if ("SOLICITADO".equals(c.get("ce"))) throw mal("Ya hay un cambio de fecha esperando la respuesta del proveedor.");
+        if ("SOLICITADA".equals(c.get("ca"))) throw mal("Esta reserva tiene una cancelación en revisión. Espera su resultado antes de pedir otro cambio.");
+
+        java.time.LocalDate actual = fechaDe(s.get("fecha_servicio"));
+        exigirDentroDelPlazo(actual, "cambiar la fecha");
+
+        java.time.LocalDate nueva;
+        try { nueva = java.time.LocalDate.parse(fechaTexto == null ? "" : fechaTexto.trim()); }
+        catch (Exception e) { throw mal("Elige una fecha válida"); }
+        if (!nueva.isAfter(java.time.LocalDate.now())) throw mal("La nueva fecha debe ser posterior a hoy.");
+        if (nueva.equals(actual)) throw mal("Elige una fecha distinta a la actual.");
+        String razon = motivo == null ? "" : motivo.trim();
+        if (razon.length() < 10) throw mal("Cuéntale al proveedor por qué necesitas el cambio (mínimo 10 caracteres).");
+        if (razon.length() > 300) razon = razon.substring(0, 300);
+
+        int idServicio = ((Number) s.get("id_servicio")).intValue();
+        if (ocupadaPorOtra(idServicio, nueva, id)) {
+            throw mal("«" + s.get("servicio") + "» no está libre el " + dia(nueva) + ": ya tiene otra reserva aceptada. Elige otra fecha.");
+        }
+
+        jdbc.update("""
+                UPDATE solicitud_servicio SET cambio_fecha_estado='SOLICITADO', cambio_fecha_nueva=?, cambio_fecha_motivo=?,
+                       cambio_fecha_respuesta=NULL, cambio_fecha_limite=DATE_ADD(NOW(), INTERVAL ? HOUR)
+                WHERE id_solicitud=?
+                """, java.sql.Date.valueOf(nueva), razon, plazoRespuestaCancelacionHoras, id);
+        avisar((Integer) s.get("id_proveedor"), "Cambio de fecha solicitado",
+                "El cliente pidió pasar «" + s.get("servicio") + "» del " + dia(actual) + " al " + dia(nueva)
+                        + " (evento «" + s.get("evento") + "»). Motivo: " + razon + ". Respóndelo antes del "
+                        + plazoDe(id, "cambio_fecha_limite") + "; si no, se mantiene la fecha original.", id);
+    }
+
+    // ---------- proveedor: aceptar o rechazar el cambio de fecha ----------
+    @Transactional
+    public void resolverCambioFecha(Integer id, String accion, String motivo, Authentication auth) {
+        Usuario u = base.usuario(auth);
+        Map<String, Object> s = cargar(id);
+        exigirProveedorDe(s, u);
+        boolean admin = "ADMINISTRADOR".equals(base.rol(u));
+
+        List<Map<String, Object>> c = jdbc.queryForList("""
+                SELECT cambio_fecha_estado AS ce, cambio_fecha_nueva AS nueva,
+                       (cambio_fecha_limite IS NOT NULL AND cambio_fecha_limite <= NOW()) AS vencido
+                FROM solicitud_servicio WHERE id_solicitud = ?
+                """, id);
+        if (c.isEmpty() || !"SOLICITADO".equals(String.valueOf(c.get(0).get("ce")))) throw mal("No hay un cambio de fecha pendiente.");
+        boolean aceptar = "ACEPTAR".equalsIgnoreCase(accion);
+        if (!aceptar && !"RECHAZAR".equalsIgnoreCase(accion)) throw mal("Acción no válida");
+        if (((Number) c.get(0).get("vencido")).intValue() != 0) {
+            throw mal("El plazo para responder este cambio terminó; se mantiene la fecha original.");
+        }
+
+        java.time.LocalDate actual = fechaDe(s.get("fecha_servicio"));
+        java.time.LocalDate nueva = fechaDe(c.get(0).get("nueva"));
+        int idServicio = ((Number) s.get("id_servicio")).intValue();
+
+        if (aceptar) {
+            if (!nueva.isAfter(java.time.LocalDate.now())) throw mal("La fecha pedida ya pasó.");
+            if (ocupadaPorOtra(idServicio, nueva, id)) {
+                throw mal("No puedes aceptar: ya tienes otra reserva aceptada que ocupa el " + dia(nueva) + ".");
+            }
+            jdbc.update("""
+                    UPDATE solicitud_servicio SET fecha_servicio=?, cambio_fecha_estado='ACEPTADO', cambio_fecha_respuesta=NULL, cambio_fecha_limite=NULL
+                    WHERE id_solicitud=?
+                    """, java.sql.Date.valueOf(nueva), id);
+            if ("CONFIRMADA".equals(s.get("estado"))) {
+                base.bloquearAlConfirmar(idServicio, nueva);
+                rechazarCompetidoras(idServicio, String.valueOf(s.get("servicio")), nueva, id);
+            }
+            avisar((Integer) s.get("id_cliente"), "Cambio de fecha aceptado",
+                    "El proveedor aceptó el cambio: «" + s.get("servicio") + "» ahora es el " + dia(nueva) + " (antes " + dia(actual) + ").", id);
+        } else {
+            String razon = motivo == null ? "" : motivo.trim();
+            if (!admin && razon.length() < 10) throw mal("Cuéntale al cliente por qué no puedes cambiar la fecha (mínimo 10 caracteres).");
+            if (razon.length() > 300) razon = razon.substring(0, 300);
+            jdbc.update("UPDATE solicitud_servicio SET cambio_fecha_estado='RECHAZADO', cambio_fecha_respuesta=?, cambio_fecha_limite=NULL WHERE id_solicitud=?",
+                    razon.isEmpty() ? null : razon, id);
+            avisar((Integer) s.get("id_cliente"), "Cambio de fecha rechazado",
+                    "El proveedor no pudo cambiar «" + s.get("servicio") + "» al " + dia(nueva) + ". Se mantiene el " + dia(actual) + "."
+                            + (razon.isEmpty() ? "" : " Motivo: " + razon), id);
+        }
+    }
+
+    // ---------- plazos vencidos (los ejecuta el programador de tareas cada pocos minutos) ----------
+    @Transactional
+    public void procesarVencimientos() {
+        // 1. Aviso al proveedor cuando le quedan menos de 12 horas para responder.
+        List<Map<String, Object>> proximas = jdbc.queryForList("""
+                SELECT sl.id_solicitud, sl.limite_respuesta, s.id_usuario AS id_proveedor, s.nombre AS servicio, e.nombre AS evento
+                FROM solicitud_servicio sl JOIN servicio s ON s.id_servicio = sl.id_servicio JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.estado = 'PENDIENTE' AND sl.aviso_limite = 0
+                  AND sl.limite_respuesta > NOW() AND sl.limite_respuesta <= DATE_ADD(NOW(), INTERVAL 12 HOUR)
+                """);
+        for (Map<String, Object> p : proximas) {
+            Integer idSol = ((Number) p.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET aviso_limite = 1 WHERE id_solicitud = ?", idSol);
+            avisar((Integer) p.get("id_proveedor"), "Responde pronto",
+                    "Te quedan menos de 12 horas para responder la solicitud de «" + p.get("servicio") + "» del evento «" + p.get("evento")
+                            + "». Si no respondes antes del " + diaHora(p.get("limite_respuesta")) + ", se rechazará automáticamente.", idSol);
+        }
+
+        // 2. Solicitudes que el proveedor no respondió a tiempo.
+        List<Map<String, Object>> vencidas = jdbc.queryForList("""
+                SELECT sl.id_solicitud, s.id_usuario AS id_proveedor, s.nombre AS servicio, e.id_usuario AS id_cliente, e.nombre AS evento
+                FROM solicitud_servicio sl JOIN servicio s ON s.id_servicio = sl.id_servicio JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.estado = 'PENDIENTE' AND sl.limite_respuesta IS NOT NULL AND sl.limite_respuesta <= NOW()
+                """);
+        for (Map<String, Object> v : vencidas) {
+            Integer idSol = ((Number) v.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET estado='RECHAZADA', motivo=?, limite_respuesta=NULL WHERE id_solicitud=?",
+                    "El proveedor no respondió dentro del plazo.", idSol);
+            avisar((Integer) v.get("id_cliente"), "Solicitud sin respuesta",
+                    "El proveedor no respondió a tiempo la solicitud de «" + v.get("servicio") + "» para tu evento «" + v.get("evento")
+                            + "», así que se cerró. Puedes elegir otro proveedor; tus demás servicios siguen igual.", idSol);
+            avisar((Integer) v.get("id_proveedor"), "Solicitud vencida",
+                    "La solicitud de «" + v.get("servicio") + "» se rechazó automáticamente porque no la respondiste dentro del plazo.", idSol);
+        }
+
+        // 3. Cancelaciones sin respuesta: pasan al administrador.
+        List<Map<String, Object>> cancelaciones = jdbc.queryForList("""
+                SELECT sl.id_solicitud, s.id_usuario AS id_proveedor, s.nombre AS servicio, e.id_usuario AS id_cliente, e.nombre AS evento
+                FROM solicitud_servicio sl JOIN servicio s ON s.id_servicio = sl.id_servicio JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.cancelacion_estado = 'SOLICITADA' AND sl.cancelacion_limite IS NOT NULL AND sl.cancelacion_limite <= NOW()
+                """);
+        for (Map<String, Object> c : cancelaciones) {
+            Integer idSol = ((Number) c.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET cancelacion_limite=NULL WHERE id_solicitud=?", idSol);
+            String msg = "La cancelación de «" + c.get("servicio") + "» (evento «" + c.get("evento")
+                    + "») no tuvo respuesta dentro del plazo. La resolverá el administrador.";
+            avisar((Integer) c.get("id_cliente"), "Cancelación sin respuesta", msg, idSol);
+            avisar((Integer) c.get("id_proveedor"), "Cancelación sin respuesta", msg, idSol);
+            for (Integer admin : administradores()) avisar(admin, "Cancelación por resolver", msg, idSol);
+        }
+
+        // 4. Cambios de fecha sin respuesta: se mantiene la fecha original.
+        List<Map<String, Object>> cambios = jdbc.queryForList("""
+                SELECT sl.id_solicitud, s.id_usuario AS id_proveedor, s.nombre AS servicio, e.id_usuario AS id_cliente, sl.fecha_servicio
+                FROM solicitud_servicio sl JOIN servicio s ON s.id_servicio = sl.id_servicio JOIN evento e ON e.id_evento = sl.id_evento
+                WHERE sl.cambio_fecha_estado = 'SOLICITADO' AND sl.cambio_fecha_limite IS NOT NULL AND sl.cambio_fecha_limite <= NOW()
+                """);
+        for (Map<String, Object> c : cambios) {
+            Integer idSol = ((Number) c.get("id_solicitud")).intValue();
+            jdbc.update("UPDATE solicitud_servicio SET cambio_fecha_estado='RECHAZADO', cambio_fecha_respuesta=?, cambio_fecha_limite=NULL WHERE id_solicitud=?",
+                    "El proveedor no respondió a tiempo; se mantiene la fecha original.", idSol);
+            avisar((Integer) c.get("id_cliente"), "Cambio de fecha sin respuesta",
+                    "El proveedor no respondió a tiempo el cambio de fecha de «" + c.get("servicio") + "». Se mantiene el " + dia(fechaDe(c.get("fecha_servicio"))) + ".", idSol);
+            avisar((Integer) c.get("id_proveedor"), "Cambio de fecha vencido",
+                    "El cambio de fecha de «" + c.get("servicio") + "» venció sin respuesta; se mantiene la fecha original.", idSol);
+        }
+    }
+
 
     @Transactional
     public void calificar(Integer id, Integer calificacion, String comentario, Authentication auth) {
@@ -484,6 +775,10 @@ public class SolicitudServicioService {
                        t.nombre_tipo AS categoria, s.nombre AS servicio, sl.cantidad,
                        (sl.cantidad * sl.precio_unitario) AS subtotal, sl.estado, sl.motivo,
                        sl.cancelacion_estado AS cancelacionEstado, sl.cancelacion_motivo AS cancelacionMotivo,
+                       sl.limite_respuesta AS limiteRespuesta, sl.cancelacion_respuesta AS cancelacionRespuesta,
+                       sl.cancelacion_limite AS cancelacionLimite, sl.cambio_fecha_estado AS cambioFechaEstado,
+                       sl.cambio_fecha_nueva AS cambioFechaNueva, sl.cambio_fecha_motivo AS cambioFechaMotivo,
+                       sl.cambio_fecha_respuesta AS cambioFechaRespuesta, sl.cambio_fecha_limite AS cambioFechaLimite,
                        (SELECT r2.nombre_rol FROM usuario u2 JOIN rol r2 ON r2.id_rol = u2.id_rol WHERE u2.id_usuario = sl.cancelacion_por) AS cancelacionPorRol,
                        (SELECT COALESCE(SUM(p.monto),0) FROM pago_servicio p WHERE p.id_solicitud = sl.id_solicitud AND p.estado = 'CONFIRMADO') AS pagado,
                        uc.nombre AS cliente
@@ -499,6 +794,7 @@ public class SolicitudServicioService {
         for (Map<String, Object> f : filas) {
             f.put("codigo", codigo(f.get("idSolicitud")));
             f.put("saldo", ((BigDecimal) f.get("subtotal")).subtract((BigDecimal) f.get("pagado")).max(BigDecimal.ZERO));
+            completar(f);
         }
         return filas;
     }

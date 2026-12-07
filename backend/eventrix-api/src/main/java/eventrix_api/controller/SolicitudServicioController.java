@@ -66,8 +66,20 @@ public class SolicitudServicioController {
 
     @PatchMapping("/{id}/cancelacion")
     public ResponseEntity<Map<String, String>> resolverCancelacion(@PathVariable Integer id, @RequestBody Map<String, String> d, Authentication auth) {
-        servicio.resolverCancelacion(id, d.get("accion"), auth);
+        servicio.resolverCancelacion(id, d.get("accion"), d.get("motivo"), auth);
         return ResponseEntity.ok(Map.of("mensaje", "Cancelación resuelta"));
+    }
+
+    @PostMapping("/{id}/cambio-fecha")
+    public ResponseEntity<Map<String, String>> solicitarCambioFecha(@PathVariable Integer id, @RequestBody Map<String, String> d, Authentication auth) {
+        servicio.solicitarCambioFecha(id, d.get("fecha"), d.get("motivo"), auth);
+        return ResponseEntity.ok(Map.of("mensaje", "Solicitud de cambio de fecha enviada al proveedor"));
+    }
+
+    @PatchMapping("/{id}/cambio-fecha")
+    public ResponseEntity<Map<String, String>> resolverCambioFecha(@PathVariable Integer id, @RequestBody Map<String, String> d, Authentication auth) {
+        servicio.resolverCambioFecha(id, d.get("accion"), d.get("motivo"), auth);
+        return ResponseEntity.ok(Map.of("mensaje", "Cambio de fecha resuelto"));
     }
 
     @PostMapping("/{id}/calificar")
