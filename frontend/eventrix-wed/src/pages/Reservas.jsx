@@ -27,6 +27,14 @@ import ReservaPrivada from "./ReservaPrivada";
 import "../styles/Servicios.css";
 import { useNotificaciones } from "../context/NotificacionesContext";
 import Selector from "../components/Selector";
+import {
+  AvisosReserva,
+  ModalMotivo,
+  ModalCambioFecha,
+  BotonCambioFecha,
+  AccionesCambioFecha,
+} from "../components/PlazosReserva";
+import { diaCorto } from "../utils/plazos";
 
 /* =====================================================================
    PROVEEDOR / ADMINISTRADOR: reservas (solicitudes) recibidas
@@ -46,6 +54,7 @@ function CancelacionAcciones({ r, miRol, onSolicitar, onResolver }) {
   const esAdmin = miRol === "ADMINISTRADOR";
   if (r.cancelacionEstado !== "SOLICITADA") {
     if (esAdmin) return null;
+    if (miRol === "CLIENTE" && r.modificable === false) return null;
     return (
       <button type="button" className="sv-btn mal" onClick={() => onSolicitar(r)}>
         Solicitar cancelación
@@ -127,6 +136,8 @@ function VistaRecibidas({ rol }) {
   const [rechazoId, setRechazoId] = useState(null);
   const [motivoRechazo, setMotivoRechazo] = useState("");
   const [pidiendoCancelar, setPidiendoCancelar] = useState(null);
+  const [rechazandoCancelacion, setRechazandoCancelacion] = useState(null);
+  const [rechazandoCambio, setRechazandoCambio] = useState(null);
 
   const cargar = useCallback(async () => {
     try {
@@ -204,24 +215,56 @@ function VistaRecibidas({ rol }) {
     }
   };
 
-  const resolverCancelacion = async (r, accion) => {
+  const resolverCancelacion = async (r, accion, motivo = null) => {
     const aprobar = accion === "ACEPTAR";
-    const ok = await confirmar({
-      titulo: aprobar ? "Aprobar cancelación" : "Rechazar cancelación",
-      mensaje: aprobar
-        ? "La reserva se cancelará y la fecha quedará libre. ¿Confirmas?"
-        : "La reserva seguirá vigente. ¿Confirmas el rechazo?",
-      confirmarTexto: aprobar ? "Sí, aprobar" : "Sí, rechazar",
-      cancelarTexto: "Volver",
-      tipo: "warning",
-    });
-    if (!ok) return;
+    // Quien rechaza una cancelación explica por qué (por ejemplo, que ya tiene todo preparado).
+    if (!aprobar && !esAdmin && motivo === null) {
+      setRechazandoCancelacion(r);
+      return false;
+    }
+    if (motivo === null) {
+      const ok = await confirmar({
+        titulo: aprobar ? "Aprobar cancelación" : "Rechazar cancelación",
+        mensaje: aprobar
+          ? "La reserva se cancelará y la fecha quedará libre. ¿Confirmas?"
+          : "La reserva seguirá vigente. ¿Confirmas el rechazo?",
+        confirmarTexto: aprobar ? "Sí, aprobar" : "Sí, rechazar",
+        cancelarTexto: "Volver",
+        tipo: "warning",
+      });
+      if (!ok) return false;
+    }
     try {
-      await solicitudesServicioApi.resolverCancelacion(r.idSolicitud, accion);
+      await solicitudesServicioApi.resolverCancelacion(r.idSolicitud, accion, motivo);
       await cargar();
-      notificar(aprobar ? "Cancelación aprobada." : "Cancelación rechazada.", "success");
+      notificar(aprobar ? "Cancelación aprobada." : "Cancelación rechazada. Se le avisó al cliente.", "success");
+      return true;
     } catch (e) {
       notificar(e.message || "No fue posible resolver la cancelación.", "error");
+      return false;
+    }
+  };
+
+  const resolverCambio = async (r, accion, motivo = null) => {
+    const aceptar = accion === "ACEPTAR";
+    if (aceptar) {
+      const ok = await confirmar({
+        titulo: "Aceptar cambio de fecha",
+        mensaje: `«${r.servicio}» pasará al ${diaCorto(r.cambioFechaNueva)} y quedará reservado ese día. ¿Confirmas?`,
+        confirmarTexto: "Sí, aceptar",
+        cancelarTexto: "Volver",
+        tipo: "warning",
+      });
+      if (!ok) return false;
+    }
+    try {
+      await solicitudesServicioApi.resolverCambioFecha(r.idSolicitud, accion, motivo);
+      await cargar();
+      notificar(aceptar ? "Cambio de fecha aceptado. Se le avisó al cliente." : "Cambio de fecha rechazado. Se le avisó al cliente.", "success");
+      return true;
+    } catch (e) {
+      notificar(e.message || "No fue posible responder el cambio de fecha.", "error");
+      return false;
     }
   };
 
@@ -324,6 +367,7 @@ function VistaRecibidas({ rol }) {
                     {r.motivo && (
                       <small className="sv-motivo">{r.motivo}</small>
                     )}
+                    <AvisosReserva r={r} vista="proveedor" estilo="sv" />
                   </td>
                   <td className="sv-acc">
                     {!esAdmin && r.estado === "PENDIENTE" && (
@@ -358,6 +402,11 @@ function VistaRecibidas({ rol }) {
                       miRol={rol}
                       onSolicitar={setPidiendoCancelar}
                       onResolver={resolverCancelacion}
+                    />
+                    <AccionesCambioFecha
+                      r={r}
+                      onAceptar={(x) => resolverCambio(x, "ACEPTAR")}
+                      onRechazar={(x) => (esAdmin ? resolverCambio(x, "RECHAZAR") : setRechazandoCambio(x))}
                     />
                     {!esAdmin && r.estado === "EN_EJECUCION" && (
                       <button
@@ -404,6 +453,28 @@ function VistaRecibidas({ rol }) {
           reserva={pidiendoCancelar}
           onCerrar={() => setPidiendoCancelar(null)}
           onEnviar={solicitarCancelacion}
+        />
+      )}
+
+      {rechazandoCancelacion && (
+        <ModalMotivo
+          titulo="Rechazar cancelación"
+          texto={`Cuéntale al cliente por qué no se puede cancelar «${rechazandoCancelacion.servicio}» (por ejemplo, que ya tienes todo preparado). Le llegará este mensaje.`}
+          placeholder="Razón del rechazo (mínimo 10 caracteres)"
+          boton="Rechazar cancelación"
+          onCerrar={() => setRechazandoCancelacion(null)}
+          onEnviar={(motivo) => resolverCancelacion(rechazandoCancelacion, "RECHAZAR", motivo)}
+        />
+      )}
+
+      {rechazandoCambio && (
+        <ModalMotivo
+          titulo="Rechazar cambio de fecha"
+          texto={`Cuéntale al cliente por qué no puedes mover «${rechazandoCambio.servicio}» al ${diaCorto(rechazandoCambio.cambioFechaNueva)}. Se mantiene la fecha original.`}
+          placeholder="Razón del rechazo (mínimo 10 caracteres)"
+          boton="Rechazar cambio"
+          onCerrar={() => setRechazandoCambio(null)}
+          onEnviar={(motivo) => resolverCambio(rechazandoCambio, "RECHAZAR", motivo)}
         />
       )}
 
@@ -502,6 +573,8 @@ function VistaCliente({ categorias }) {
   const [cancelacion, setCancelacion] = useState(null);
   const [motivoCancelacion, setMotivoCancelacion] = useState("");
   const [pidiendoCancelar, setPidiendoCancelar] = useState(null);
+  const [cambiandoFecha, setCambiandoFecha] = useState(null);
+  const [rechazandoCancelacion, setRechazandoCancelacion] = useState(null);
 
   const [catalogo, setCatalogo] = useState([]);
   const [plantillas, setPlantillas] = useState([]);
@@ -697,22 +770,42 @@ function VistaCliente({ categorias }) {
     }
   };
 
-  const resolverCancelacion = async (r, accion) => {
+  const resolverCancelacion = async (r, accion, motivo = null) => {
     const aprobar = accion === "ACEPTAR";
-    const ok = await confirmar({
-      titulo: aprobar ? "Aceptar cancelación" : "Rechazar cancelación",
-      mensaje: aprobar ? "La reserva se cancelará. ¿Confirmas?" : "La reserva seguirá vigente. ¿Confirmas el rechazo?",
-      confirmarTexto: aprobar ? "Sí, aceptar" : "Sí, rechazar",
-      cancelarTexto: "Volver",
-      tipo: "warning",
-    });
-    if (!ok) return;
+    if (!aprobar && motivo === null) {
+      setRechazandoCancelacion(r);
+      return false;
+    }
+    if (motivo === null) {
+      const ok = await confirmar({
+        titulo: "Aceptar cancelación",
+        mensaje: "La reserva se cancelará. ¿Confirmas?",
+        confirmarTexto: "Sí, aceptar",
+        cancelarTexto: "Volver",
+        tipo: "warning",
+      });
+      if (!ok) return false;
+    }
     try {
-      await solicitudesServicioApi.resolverCancelacion(r.idSolicitud, accion);
+      await solicitudesServicioApi.resolverCancelacion(r.idSolicitud, accion, motivo);
       await cargarSeg(idEvento);
       notificar(aprobar ? "Cancelación aceptada." : "Cancelación rechazada.", "success");
+      return true;
     } catch (e) {
       notificar(e.message || "No fue posible resolver la cancelación.", "error");
+      return false;
+    }
+  };
+
+  const pedirCambioFecha = async (r, fecha, motivo) => {
+    try {
+      await solicitudesServicioApi.pedirCambioFecha(r.idSolicitud, fecha, motivo);
+      await cargarSeg(idEvento);
+      notificar("Le enviamos tu solicitud al proveedor. Te avisaremos su respuesta.", "success");
+      return true;
+    } catch (e) {
+      notificar(e.message || "No fue posible pedir el cambio de fecha.", "error");
+      return false;
     }
   };
 
@@ -929,6 +1022,7 @@ function VistaCliente({ categorias }) {
                             Motivo: {s.motivo}
                           </small>
                         )}
+                        <AvisosReserva r={s} vista="cliente" estilo="sv" />
                       </div>
                       <Estado valor={s.estado} />
                       <div className="sv-acc">
@@ -961,6 +1055,7 @@ function VistaCliente({ categorias }) {
                           onSolicitar={setPidiendoCancelar}
                           onResolver={resolverCancelacion}
                         />
+                        <BotonCambioFecha r={s} estilo="sv" onPedir={setCambiandoFecha} />
                         {s.estado === "PENDIENTE" &&
                           Number(s.pagado) === 0 && (
                             <button
@@ -1473,6 +1568,25 @@ function VistaCliente({ categorias }) {
           reserva={pidiendoCancelar}
           onCerrar={() => setPidiendoCancelar(null)}
           onEnviar={solicitarCancelacion}
+        />
+      )}
+
+      {cambiandoFecha && (
+        <ModalCambioFecha
+          reserva={cambiandoFecha}
+          onCerrar={() => setCambiandoFecha(null)}
+          onEnviar={pedirCambioFecha}
+        />
+      )}
+
+      {rechazandoCancelacion && (
+        <ModalMotivo
+          titulo="Rechazar cancelación"
+          texto={`Cuéntale a la otra parte por qué no puedes aceptar la cancelación de «${rechazandoCancelacion.servicio}».`}
+          placeholder="Razón del rechazo (mínimo 10 caracteres)"
+          boton="Rechazar cancelación"
+          onCerrar={() => setRechazandoCancelacion(null)}
+          onEnviar={(motivo) => resolverCancelacion(rechazandoCancelacion, "RECHAZAR", motivo)}
         />
       )}
 
