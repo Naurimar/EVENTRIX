@@ -2,11 +2,9 @@ package eventrix_api.repository;
 
 import eventrix_api.model.SolicitudProveedor;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-import jakarta.persistence.LockModeType;
 
 import java.util.List;
 import java.util.Optional;
@@ -16,16 +14,14 @@ public interface SolicitudProveedorRepository
 
     Optional<SolicitudProveedor> findByTokenCargaHash(String tokenCargaHash);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM SolicitudProveedor s WHERE s.tokenCargaHash = :tokenHash")
+    @Query(value = "SELECT * FROM solicitud_proveedor WHERE token_carga_hash = :tokenHash FOR UPDATE", nativeQuery = true)
     Optional<SolicitudProveedor> buscarTokenCargaConBloqueo(
             @Param("tokenHash") String tokenHash
     );
 
     Optional<SolicitudProveedor> findByTokenActivacionHash(String tokenActivacionHash);
 
-    @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT s FROM SolicitudProveedor s WHERE s.tokenActivacionHash = :tokenHash")
+    @Query(value = "SELECT * FROM solicitud_proveedor WHERE token_activacion_hash = :tokenHash FOR UPDATE", nativeQuery = true)
     Optional<SolicitudProveedor> buscarTokenActivacionConBloqueo(
             @Param("tokenHash") String tokenHash
     );
