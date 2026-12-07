@@ -2121,53 +2121,106 @@ function App() {
                                 </p>
                               </div>
                             </div>
-                            <CasillaPolitica aceptada={politicaAceptada} onCambio={setPoliticaAceptada} />
-
-<fieldset style={{
-  border: "1px solid #d8bce8",
-  borderRadius: "12px",
-  padding: "15px",
-  margin: "15px 0",
-  lineHeight: 1.6,
-  overflowWrap: "anywhere"
+                            
+<div style={{
+  background: "var(--evx-surface, #fff)",
+  border: "1px solid #dfcde9",
+  borderRadius: "16px",
+  overflow: "hidden",
+  margin: "16px 0",
+  boxSizing: "border-box",
+  width: "100%",
+  boxShadow: "0 4px 14px rgba(70,16,99,.08)"
 }}>
-  <legend style={{fontWeight: 700}}>
-    Condiciones comerciales de EVENTRIX
-  </legend>
-
-  <p>
-    EVENTRIX aplicará una comisión comercial del
-    <strong> 10 % </strong>
-    sobre cada servicio contratado y pagado mediante
-    la plataforma. El proveedor recibirá el
-    <strong> 90 % </strong>
-    del valor del servicio.
-  </p>
-
-  <p>
-    EVENTRIX asumirá los costos de procesamiento
-    de la pasarela de pagos dentro de su comisión.
-  </p>
-
-  <label style={{
-    display: "flex",
-    alignItems: "flex-start",
-    gap: "10px",
-    cursor: "pointer"
+  <div style={{
+    background: "linear-gradient(135deg,#451063,#79249e)",
+    color: "#fff",
+    padding: "18px"
   }}>
-    <input
-      type="checkbox"
-      checked={comisionAceptada}
-      onChange={(e) => setComisionAceptada(e.target.checked)}
-      required
-      style={{flexShrink: 0, width: "18px", height: "18px"}}
-    />
-    <span>
-      He leído y acepto la comisión comercial del
-      10 % de EVENTRIX.
-    </span>
-  </label>
-</fieldset>
+    <h3 style={{margin: 0, color: "#fff", fontSize: "17px"}}>
+      Condiciones comerciales
+    </h3>
+    <p style={{margin: "6px 0 0", color: "#ead8f5", fontSize: "12px"}}>
+      Transparencia para nuestros proveedores
+    </p>
+  </div>
+
+  <div style={{padding: "16px", lineHeight: 1.6}}>
+    <p style={{margin: "0 0 14px", fontSize: "14px"}}>
+      Por cada servicio contratado y pagado a través de
+      EVENTRIX, se aplicará una comisión comercial del 10 %.
+    </p>
+
+    <div style={{
+      display: "grid",
+      gridTemplateColumns: "repeat(2,minmax(0,1fr))",
+      gap: "10px",
+      marginBottom: "14px"
+    }}>
+      <div style={{
+        background: "#f3eaf9",
+        color: "#702194",
+        borderRadius: "12px",
+        textAlign: "center",
+        padding: "14px 6px"
+      }}>
+        <strong style={{fontSize: "28px", display: "block"}}>
+          90 %
+        </strong>
+        <small>Tus ingresos</small>
+      </div>
+
+      <div style={{
+        background: "#fff5da",
+        color: "#98700c",
+        borderRadius: "12px",
+        textAlign: "center",
+        padding: "14px 6px"
+      }}>
+        <strong style={{fontSize: "28px", display: "block"}}>
+          10 %
+        </strong>
+        <small>Comisión EVENTRIX</small>
+      </div>
+    </div>
+
+    <p style={{fontSize: "12px", margin: "0 0 14px"}}>
+      EVENTRIX asume los costos de procesamiento
+      de la pasarela dentro de su comisión.
+    </p>
+
+    <div style={{borderTop: "1px solid #dfcde9", paddingTop: "14px"}}>
+      <label style={{
+        display: "flex",
+        alignItems: "flex-start",
+        gap: "10px",
+        cursor: "pointer",
+        fontSize: "14px",
+        textAlign: "left"
+      }}>
+        <input
+          type="checkbox"
+          checked={comisionAceptada}
+          onChange={(e) => setComisionAceptada(e.target.checked)}
+          required
+          style={{
+            width: "18px",
+            height: "18px",
+            flexShrink: 0,
+            accentColor: "#8624ad",
+            marginTop: "3px"
+          }}
+        />
+        <span>
+          He leído y acepto las condiciones comerciales
+          de EVENTRIX.
+        </span>
+      </label>
+    </div>
+  </div>
+</div>
+
+<CasillaPolitica aceptada={politicaAceptada} onCambio={setPoliticaAceptada} />
 
 <div className="proveedor-acciones">
                               <button
