@@ -416,33 +416,95 @@ public class EmailNotificacionService {
         enviar(destinatario, asunto, textoPlano, contenidoHtml);
     }
 
+
+    private static final java.net.http.HttpClient BREVO_HTTP =
+        java.net.http.HttpClient.newBuilder()
+            .connectTimeout(java.time.Duration.ofSeconds(15))
+            .build();
+
+    private static String json(String valor) {
+        if (valor == null) return "\"\"";
+        StringBuilder b = new StringBuilder("\"");
+        for (char c : valor.toCharArray()) {
+            switch (c) {
+                case '"' -> b.append("\\\"");
+                case '\\' -> b.append("\\\\");
+                case '\n' -> b.append("\\n");
+                case '\r' -> b.append("\\r");
+                case '\t' -> b.append("\\t");
+                default -> {
+                    if (c < 32) {
+                        b.append(String.format("\\u%04x", (int)c));
+                    } else {
+                        b.append(c);
+                    }
+                }
+            }
+        }
+        return b.append("\"").toString();
+    }
+
     private void enviar(String destinatario, String asunto,
                         String textoPlano, String contenidoHtml) {
 
-        if (remitente == null || remitente.isBlank()) {
-            System.err.println("Correo EVENTRIX no enviado: Gmail todavía no está configurado.");
+        String apiKey = System.getenv("BREVO_API_KEY");
+        String email = System.getenv("BREVO_SENDER_EMAIL");
+        String nombre = System.getenv("BREVO_SENDER_NAME");
+
+        if (apiKey == null || apiKey.isBlank()
+                || email == null || email.isBlank()) {
+            System.err.println("EVENTRIX: Brevo no configurado.");
             return;
         }
 
-        try {
-            MimeMessage mensaje = mailSender.createMimeMessage();
+        if (nombre == null || nombre.isBlank()) {
+            nombre = "EVENTRIX";
+        }
 
-            MimeMessageHelper helper = new MimeMessageHelper(
-                    mensaje, true, StandardCharsets.UTF_8.name()
+        try {
+            String cuerpo = "{"
+                + "\"sender\":{\"name\":" + json(nombre)
+                + ",\"email\":" + json(email) + "},"
+                + "\"to\":[{\"email\":" + json(destinatario) + "}],"
+                + "\"subject\":" + json(asunto) + ","
+                + "\"replyTo\":{\"email\":" + json(email) + "},"
+                + (contenidoHtml != null && !contenidoHtml.isBlank()
+                    ? "\"htmlContent\":" + json(contenidoHtml)
+                    : "\"textContent\":" + json(textoPlano))
+                + "}";
+
+            var solicitud = java.net.http.HttpRequest.newBuilder()
+                .uri(java.net.URI.create(
+                    "https://api.brevo.com/v3/smtp/email"))
+                .timeout(java.time.Duration.ofSeconds(25))
+                .header("api-key", apiKey)
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .POST(java.net.http.HttpRequest.BodyPublishers
+                    .ofString(cuerpo, StandardCharsets.UTF_8))
+                .build();
+
+            var respuesta = BREVO_HTTP.send(
+                solicitud,
+                java.net.http.HttpResponse.BodyHandlers.ofString()
             );
 
-            helper.setFrom(remitente);
-            helper.setTo(destinatario);
-            helper.setSubject(asunto);
-            helper.setText(textoPlano, contenidoHtml);
+            if (respuesta.statusCode() >= 200
+                    && respuesta.statusCode() < 300) {
+                System.out.println(
+                    "EVENTRIX: correo aceptado por Brevo.");
+            } else {
+                System.err.println(
+                    "EVENTRIX: error Brevo HTTP "
+                    + respuesta.statusCode());
+            }
 
-            mailSender.send(mensaje);
-
-            System.out.println("Notificación EVENTRIX enviada a: " + destinatario);
-
-        } catch (MailException | MessagingException | IllegalArgumentException e) {
-            System.err.println("No se pudo enviar el correo a "
-                    + destinatario + ": " + e.getMessage());
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            System.err.println("EVENTRIX: envio interrumpido.");
+        } catch (Exception e) {
+            System.err.println("EVENTRIX: error de correo "
+                + e.getClass().getSimpleName());
         }
     }
 }
