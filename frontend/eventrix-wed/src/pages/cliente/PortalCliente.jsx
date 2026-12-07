@@ -11,6 +11,8 @@ import {
   solicitudesServicioApi, pagosApi,
 } from "../../services/api";
 import { Aviso } from "../servicios/comunes";
+import { DetalleCombo, TarjetaComboCliente } from "../../components/TarjetasCombo";
+import { ORDENES_COMBO, ordenarCombos } from "../../utils/combos";
 import { moneda, urlImagen } from "../servicios/utilidades";
 import { filtrarDigitos } from "../../utils/validaciones";
 import NuevoEventoCliente from "../NuevoEventoCliente";
@@ -190,6 +192,13 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
   const [orden, setOrden] = useState("");
   const [plantillas, setPlantillas] = useState([]);
   const [combos, setCombos] = useState([]);
+  const [comboAbierto, setComboAbierto] = useState(null);
+  const [ordenCombos, setOrdenCombos] = useState("recientes");
+  const [favCombos, setFavCombos] = useState(() => leerSeleccion("eventrix_favoritos_combos"));
+  const alternarFavCombo = (id) => {
+    const nuevo = favCombos.includes(id) ? favCombos.filter((x) => x !== id) : [...favCombos, id];
+    setFavCombos(nuevo); guardarSeleccion("eventrix_favoritos_combos", nuevo);
+  };
   const [ciudadFiltro, setCiudadFiltro] = useState("");
   const [precioMax, setPrecioMax] = useState("");
   const [soloFav, setSoloFav] = useState(false);
@@ -217,7 +226,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
 
   const filtrados = useMemo(() => {
     const r = (lista || []).filter((s) =>
-      (!cat || String(s.idTipo) === String(cat)) &&
+      (!cat || (cat !== "COMBOS" && String(s.idTipo) === String(cat))) &&
       (!ciudadFiltro || String(s.idCiudad) === String(ciudadFiltro)) &&
       (!soloFav || favoritos.includes(s.idServicio)) &&
       (!precioMax || Number(s.precio) <= Number(precioMax)) &&
@@ -233,6 +242,31 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
     (lista || []).forEach((s) => { if (s.idCiudad) mapa.set(String(s.idCiudad), `${s.ciudad}${s.departamento ? ` (${s.departamento})` : ""}`); });
     return [...mapa.entries()].sort((a, b) => a[1].localeCompare(b[1], "es"));
   }, [lista]);
+
+  const combosVisibles = useMemo(() => ordenarCombos(
+    combos.filter((c) => !q.trim() || `${c.nombre} ${c.proveedor} ${(c.servicios || []).map((x) => x.nombre).join(" ")}`.toLowerCase().includes(q.trim().toLowerCase())),
+    ordenCombos), [combos, q, ordenCombos]);
+
+  if (comboAbierto) {
+    const yaEsta = seleccion.some((x) => x.idCombo === comboAbierto.idCombo);
+    const choca = !yaEsta && comboAbierto.servicios.some((sv) => seleccion.some((x) => x.idServicio === sv.idServicio));
+    return (
+      <section className="cl-pagina">
+        <DetalleCombo
+          key={comboAbierto.idCombo}
+          c={comboAbierto}
+          yaEsta={yaEsta}
+          choca={choca}
+          favorito={favCombos.includes(comboAbierto.idCombo)}
+          relacionados={combos.filter((x) => x.idCombo !== comboAbierto.idCombo).slice(0, 3)}
+          onVolver={() => setComboAbierto(null)}
+          onAgregar={agregarCombo}
+          onFavorito={alternarFavCombo}
+          onAbrir={setComboAbierto}
+        />
+      </section>
+    );
+  }
 
   if (detalle) return <DetalleServicio s={detalle} volver={() => setDetalle(null)} agregar={agregar} yaEsta={seleccion.some((x) => x.idServicio === detalle.idServicio)} />;
 
@@ -300,37 +334,38 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
           )}
         </div>
       )}
-      {combos.length > 0 && (
-        <div className="cl-combos">
-          <strong><Gift size={18} /> Combos de proveedores</strong>
-          <div className="cl-combos-lista">
-            {combos.map((c) => {
-              const yaEsta = seleccion.some((x) => x.idCombo === c.idCombo);
-              const choca = !yaEsta && c.servicios.some((sv) => seleccion.some((x) => x.idServicio === sv.idServicio));
-              return (
-                <article className="cl-combo-card" key={c.idCombo}>
-                  {Number(c.descuentoPct) > 0 && <span className="cl-combo-pct">-{Number(c.descuentoPct)}%</span>}
-                  <h4>{c.nombre}</h4>
-                  <small className="cl-prov">{c.proveedor}{c.ciudad ? ` · ${c.ciudad}` : ""}</small>
-                  {c.descripcion && <p>{c.descripcion}</p>}
-                  <ul>{c.servicios.map((sv) => <li key={sv.idServicio}><Check size={13} /> {sv.nombre}</li>)}</ul>
-                  <div className="cl-combo-precio">{Number(c.descuentoPct) > 0 && <s>{moneda(c.precioBase)}</s>} <strong>{moneda(c.precioFinal)}</strong></div>
-                  <button type="button" className="cl-btn-oro" disabled={yaEsta || choca} onClick={() => agregarCombo(c)}>
-                    {yaEsta ? "Combo en tu selección" : choca ? "Ya elegiste uno de sus servicios" : "Agregar combo"}
-                  </button>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      )}
       <div className="cl-cats">
         <button type="button" className={!cat ? "activo" : ""} onClick={() => setCat("")}>Todos</button>
+        {combos.length > 0 && <button type="button" className={cat === "COMBOS" ? "activo" : ""} onClick={() => setCat("COMBOS")}><Gift size={18} />Combos</button>}
         {cats.map((c) => (
           <button type="button" key={c.idTipo} className={String(cat) === String(c.idTipo) ? "activo" : ""} onClick={() => setCat(c.idTipo)}>{(() => { const Icono = iconoCategoria(c.nombre); return <Icono size={18} />; })()}{c.nombre}</button>
         ))}
       </div>
-      {lista === null ? <Cargando /> : filtrados.length === 0 ? <p className="cl-vacio">No hay servicios que coincidan con tu búsqueda.</p> : (
+      {combos.length > 0 && (cat === "" || cat === "COMBOS") && (
+        <div className="cl-combos">
+          <div className="cl-combos-cab">
+            <strong><Gift size={18} /> Combos disponibles ({combosVisibles.length})</strong>
+            <span className="cl-combos-acciones">
+              <label className="cmb-orden">Ordenar por:
+                <select value={ordenCombos} onChange={(e) => setOrdenCombos(e.target.value)}>
+                  {Object.entries(ORDENES_COMBO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+                </select>
+              </label>
+              {cat === "" && combosVisibles.length > 3 && (
+                <button type="button" className="cl-combos-todos" onClick={() => setCat("COMBOS")}>Ver todos los combos <ArrowRight size={15} /></button>
+              )}
+            </span>
+          </div>
+          {combosVisibles.length === 0 ? <p className="cl-vacio">No hay combos que coincidan con tu búsqueda.</p> : (
+            <div className="cmb-lista">
+              {(cat === "COMBOS" ? combosVisibles : combosVisibles.slice(0, 3)).map((c) => (
+                <TarjetaComboCliente key={c.idCombo} c={c} onVer={setComboAbierto} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {cat === "COMBOS" ? null : lista === null ? <Cargando /> : filtrados.length === 0 ? <p className="cl-vacio">No hay servicios que coincidan con tu búsqueda.</p> : (
         <div className="cl-servicios-grid">
           {filtrados.map((s) => (
             <article className="cl-servicio-card" key={s.idServicio}>
