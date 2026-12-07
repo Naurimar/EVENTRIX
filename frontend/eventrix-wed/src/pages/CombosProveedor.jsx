@@ -7,6 +7,8 @@ import Selector from "../components/Selector";
 import CalendarioFechas from "../components/CalendarioFechas";
 import { validarDireccion } from "../utils/validaciones";
 import { ArteCalendario, ArteCarpa, ArteLista } from "./ilustracionesCombo";
+import { TarjetaComboProveedor } from "../components/TarjetasCombo";
+import { ORDENES_COMBO, ordenarCombos } from "../utils/combos";
 import "../styles/Servicios.css";
 
 const SERVICIO_VACIO = { idServicio: null, nombre: "", idTipo: "", tipoCobro: "EVENTO", precio: "", descripcion: "", incluye: "", imagenUrl: "", capacidad: "", ubicacion: "" };
@@ -29,6 +31,7 @@ export default function CombosProveedor() {
   const [form, setForm] = useState(null);
   const [subiendo, setSubiendo] = useState(null);
   const [bloqueadas, setBloqueadas] = useState([]);
+  const [orden, setOrden] = useState("recientes");
 
   const cargar = useCallback(() => {
     combosApi.mios().then(setCombos).catch((e) => { setCombos([]); notificar(e.message, "error"); });
@@ -139,16 +142,24 @@ export default function CombosProveedor() {
 
   return (
     <section className="sv-seccion">
-      <div className="sv-encabezado">
+      <div className="cmb-banner">
         <div>
-          <h2><Boxes size={30} /> Mis combos</h2>
-          <p>Un combo es un paquete con servicios propios que el cliente contrata completo. Si quieres, ofreces un descuento.</p>
+          <h2><span className="cmb-ico"><Boxes size={26} /></span> Mis combos</h2>
+          <p>Agrupa varios de tus servicios en paquetes completos, con montaje y desmontaje incluidos, y ofrece descuentos atractivos.</p>
+          {!form && (
+            <button type="button" className="sv-btn oro" disabled={categorias.length === 0} onClick={nuevo}>
+              <Plus size={18} /> Crear combo
+            </button>
+          )}
         </div>
-        {!form && (
-          <button type="button" className="sv-btn oro" disabled={categorias.length === 0} onClick={nuevo}>
-            <Plus size={18} /> Crear combo
-          </button>
-        )}
+        <svg className="cmb-banner-arte" viewBox="0 0 160 130" aria-hidden="true">
+          <rect x="30" y="52" width="100" height="68" rx="8" fill="#b46be0" />
+          <rect x="22" y="38" width="116" height="24" rx="7" fill="#9b45d0" />
+          <rect x="72" y="38" width="16" height="82" fill="#f7d774" />
+          <path d="M80 38C58 10 34 24 52 38zM80 38C102 10 126 24 108 38z" fill="#f7d774" />
+          <rect x="104" y="74" width="40" height="30" rx="6" transform="rotate(-12 124 89)" fill="#fff" stroke="#e3a91f" strokeWidth="3" />
+          <text x="124" y="95" textAnchor="middle" fontSize="18" fontWeight="800" fill="#7b1fa2" transform="rotate(-12 124 89)">%</text>
+        </svg>
       </div>
 
       {categorias.length === 0 && !form && (
@@ -299,28 +310,22 @@ export default function CombosProveedor() {
 
       {combos === null ? <p className="sv-vacio">Cargando combos...</p> : combos.length === 0 && !form ? (
         <p className="sv-vacio">Todavía no has creado combos.</p>
-      ) : (
-        <div className="sv-cards">
-          {combos.map((c) => (
-            <article className="sv-card sv-card-simple" key={c.idCombo}>
-              <div className="sv-card-cuerpo">
-                {Number(c.descuentoPct) > 0 && <span className="sv-cat"><Tag size={13} /> {Number(c.descuentoPct)} % de descuento</span>}
-                <h3>{c.nombre}</h3>
-                {c.descripcion && <p className="sv-desc">{c.descripcion}</p>}
-                <ul className="sv-lista">
-                  {c.servicios.map((s) => <li key={s.idServicio}>{s.nombre} <small>({s.categoria} · {moneda(s.precio)})</small></li>)}
-                </ul>
-                <p className="sv-combo-total">
-                  {Number(c.descuentoPct) > 0 ? <><s>{moneda(c.precioBase)}</s> <strong>{moneda(c.precioFinal)}</strong></> : <strong>{moneda(c.precioFinal)}</strong>}
-                </p>
-                <div className="sv-acciones">
-                  <button type="button" className="sv-btn" onClick={() => editar(c)}><Pencil size={15} /> Editar</button>
-                  <button type="button" className="sv-btn mal" onClick={() => eliminar(c)}><Trash2 size={15} /> Eliminar</button>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
+      ) : combos.length > 0 && (
+        <>
+          <div className="cmb-barra">
+            <h3>Mis combos ({combos.length})</h3>
+            <label className="cmb-orden">Ordenar por:
+              <select value={orden} onChange={(e) => setOrden(e.target.value)}>
+                {Object.entries(ORDENES_COMBO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
+              </select>
+            </label>
+          </div>
+          <div className="cmb-lista">
+            {ordenarCombos(combos, orden).map((c) => (
+              <TarjetaComboProveedor key={c.idCombo} c={c} onEditar={editar} onEliminar={eliminar} />
+            ))}
+          </div>
+        </>
       )}
     </section>
   );

@@ -11,6 +11,7 @@ import {
   solicitudesServicioApi, pagosApi,
 } from "../../services/api";
 import { Aviso } from "../servicios/comunes";
+import { TarjetaComboCliente } from "../../components/TarjetasCombo";
 import { moneda, urlImagen } from "../servicios/utilidades";
 import { filtrarDigitos } from "../../utils/validaciones";
 import NuevoEventoCliente from "../NuevoEventoCliente";
@@ -190,6 +191,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
   const [orden, setOrden] = useState("");
   const [plantillas, setPlantillas] = useState([]);
   const [combos, setCombos] = useState([]);
+  const [verTodosCombos, setVerTodosCombos] = useState(false);
   const [ciudadFiltro, setCiudadFiltro] = useState("");
   const [precioMax, setPrecioMax] = useState("");
   const [soloFav, setSoloFav] = useState(false);
@@ -302,24 +304,19 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
       )}
       {combos.length > 0 && (
         <div className="cl-combos">
-          <strong><Gift size={18} /> Combos de proveedores</strong>
-          <div className="cl-combos-lista">
-            {combos.map((c) => {
+          <div className="cl-combos-cab">
+            <strong><Star size={18} /> Combos destacados</strong>
+            {combos.length > 3 && (
+              <button type="button" className="cl-combos-todos" onClick={() => setVerTodosCombos((v) => !v)}>
+                {verTodosCombos ? "Ver menos" : "Ver todos los combos"} <ArrowRight size={15} />
+              </button>
+            )}
+          </div>
+          <div className="cmb-lista">
+            {(verTodosCombos ? combos : combos.slice(0, 3)).map((c) => {
               const yaEsta = seleccion.some((x) => x.idCombo === c.idCombo);
               const choca = !yaEsta && c.servicios.some((sv) => seleccion.some((x) => x.idServicio === sv.idServicio));
-              return (
-                <article className="cl-combo-card" key={c.idCombo}>
-                  {Number(c.descuentoPct) > 0 && <span className="cl-combo-pct">-{Number(c.descuentoPct)}%</span>}
-                  <h4>{c.nombre}</h4>
-                  <small className="cl-prov">{c.proveedor}{c.ciudad ? ` · ${c.ciudad}` : ""}</small>
-                  {c.descripcion && <p>{c.descripcion}</p>}
-                  <ul>{c.servicios.map((sv) => <li key={sv.idServicio}><Check size={13} /> {sv.nombre}</li>)}</ul>
-                  <div className="cl-combo-precio">{Number(c.descuentoPct) > 0 && <s>{moneda(c.precioBase)}</s>} <strong>{moneda(c.precioFinal)}</strong></div>
-                  <button type="button" className="cl-btn-oro" disabled={yaEsta || choca} onClick={() => agregarCombo(c)}>
-                    {yaEsta ? "Combo en tu selección" : choca ? "Ya elegiste uno de sus servicios" : "Agregar combo"}
-                  </button>
-                </article>
-              );
+              return <TarjetaComboCliente key={c.idCombo} c={c} yaEsta={yaEsta} choca={choca} onAgregar={agregarCombo} />;
             })}
           </div>
         </div>
