@@ -1315,3 +1315,77 @@
 .evx-horizontal[data-tema="oscuro"] .cmb-chip, .evx-horizontal[data-tema="oscuro"] .cmb-cats span, .evx-horizontal[data-tema="oscuro"] .cmb-detalle { background: #4b2f66; border-color: #70508c; color: #f6edfb; }
 .evx-horizontal[data-tema="oscuro"] .cmb-precio strong, .evx-horizontal[data-tema="oscuro"] .cmb-detalle small, .evx-horizontal[data-tema="oscuro"] .cmb-prov { color: #f0c85a; }
 @media (max-width: 640px) { .cmb-banner-arte { display: none; } .cmb-lista { grid-template-columns: 1fr; } }
+
+/* ===== Combos: catálogo visual y página de detalle ===== */
+.cmb-stats { display: flex; gap: 12px; flex-wrap: wrap; }
+.cmb-stat { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 16px; background: #fff; }
+.cmb-stat svg { color: #7b1fa2; }
+.cmb-stat strong { display: block; font-size: 20px; line-height: 1; color: #3d0f5a; }
+.cmb-stat small { color: #6b5a7c; font-size: 12px; }
+.cmb-card .cmb-minis { align-items: center; }
+.cmb-mas { display: inline-grid; place-items: center; min-width: 52px; height: 52px; border-radius: 10px; background: #efe3fa; color: #6a1b9a; font-weight: 800; font-size: 13px; }
+.cmb-botones { display: flex; gap: 8px; flex-wrap: wrap; }
+.cmb-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 12px; background: #faf5fe; color: #5b2a7a; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+.cmb-btn.mal { color: #c0262d; border-color: #f0c4c7; background: #fff5f5; }
+.cmb-card.cliente.activa { outline: 2px solid #9b45d0; }
+.cmb-card.cliente .cmb-ver { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+
+.cmb-detalle-pagina { display: grid; gap: 18px; }
+.cmb-migas { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: 13px; color: #6b5a7c; }
+.cmb-migas button { display: inline-flex; align-items: center; gap: 5px; border: 0; background: none; color: #7b1fa2; font: inherit; font-weight: 600; cursor: pointer; }
+.cmb-migas span { font-weight: 700; color: #3d0f5a; }
+.cmb-det-top { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 260px; gap: 20px; align-items: start; padding: 18px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 22px; background: #fff; box-shadow: 0 10px 26px rgba(80, 20, 120, 0.08); }
+.cmb-galeria { display: grid; gap: 10px; }
+.cmb-galeria-principal { position: relative; height: 280px; border-radius: 16px; overflow: hidden; background: linear-gradient(135deg, #efe3fa, #d9c1f0); }
+.cmb-galeria-principal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cmb-flecha { position: absolute; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #5b2a7a; cursor: pointer; }
+.cmb-flecha.izq { left: 10px; } .cmb-flecha.der { right: 10px; }
+.cmb-galeria-minis { display: flex; gap: 8px; }
+.cmb-galeria-minis button { width: 70px; height: 54px; padding: 0; border: 2px solid transparent; border-radius: 10px; overflow: hidden; background: none; cursor: pointer; }
+.cmb-galeria-minis button.activa { border-color: #7b1fa2; }
+.cmb-galeria-minis img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cmb-det-info { display: grid; gap: 10px; align-content: start; }
+.cmb-det-info h2 { margin: 0; font-size: 28px; font-weight: 800; color: #281333; }
+.cmb-det-prov { margin: 0; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; color: #6b5a7c; font-size: 14px; }
+.cmb-verificado { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border: 1px solid #cdeacf; border-radius: 999px; background: #eefaf0; color: #1f7a3a; font-size: 12px; font-weight: 700; }
+.cmb-caja-precio { display: grid; gap: 6px; padding: 16px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 16px; background: #faf5fe; }
+.cmb-caja-precio small { color: #6b5a7c; font-size: 12.5px; }
+.cmb-caja-precio s { opacity: 0.6; font-weight: 700; }
+.cmb-caja-precio strong { font-size: 28px; font-weight: 800; color: #4a0e6e; }
+.cmb-guardar { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 38px; border: 0; background: none; color: #6a1b9a; font: inherit; font-weight: 700; cursor: pointer; }
+.cmb-guardar.activo { color: #d4144f; }
+.cmb-guardar.activo svg { fill: currentColor; }
+.cmb-guardar.mal { color: #c0262d; }
+.cmb-det-paneles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.cmb-panel { padding: 16px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 18px; background: #fff; }
+.cmb-panel h4 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 15px; color: #3d0f5a; }
+.cmb-servicios, .cmb-incluye { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.cmb-servicios li { display: flex; align-items: center; gap: 10px; }
+.cmb-servicios img, .cmb-servicios .cmb-mini-vacia { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex: none; }
+.cmb-servicios small { display: block; color: #6b5a7c; font-size: 11.5px; }
+.cmb-incluye li { display: flex; align-items: center; gap: 8px; }
+.cmb-incluye svg { color: #2e9b57; flex: none; }
+.cmb-precios { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.cmb-precios td { padding: 5px 0; }
+.cmb-precios td:last-child { text-align: right; font-weight: 700; }
+.cmb-precios .sub td { border-top: 1px solid var(--e-borde, #e8daf4); padding-top: 8px; }
+.cmb-precios .desc td { color: #1f7a3a; }
+.cmb-precios .total td { padding-top: 8px; font-size: 16px; font-weight: 800; color: #4a0e6e; }
+.cmb-relacionados h4 { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin: 0 0 10px; font-size: 15px; color: #3d0f5a; }
+.cmb-relacionados h4 small { color: #6b5a7c; font-weight: 400; }
+.cmb-rel-fila { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+.cmb-rel { position: relative; display: flex; align-items: center; gap: 10px; min-width: 260px; padding: 10px; border: 1px solid var(--e-borde, #e8daf4); border-radius: 14px; background: #fff; color: inherit; text-align: left; font: inherit; cursor: pointer; }
+.cmb-rel img, .cmb-rel .cmb-mini-vacia { width: 56px; height: 46px; border-radius: 8px; object-fit: cover; flex: none; }
+.cmb-rel strong { display: block; font-size: 13.5px; color: #281333; }
+.cmb-rel em { font-style: normal; font-weight: 800; color: #4a0e6e; }
+.cmb-rel b { margin-left: auto; padding: 2px 8px; border-radius: 999px; background: #fbd35a; color: #2b073d; font-size: 12px; }
+@media (max-width: 980px) { .cmb-det-top { grid-template-columns: 1fr; } .cmb-det-paneles { grid-template-columns: 1fr; } }
+
+.evx-shell[data-tema="oscuro"] .cmb-stat, .evx-shell[data-tema="oscuro"] .cmb-det-top, .evx-shell[data-tema="oscuro"] .cmb-panel, .evx-shell[data-tema="oscuro"] .cmb-rel { background: #3f2756; border-color: #6a4a85; color: #f6edfb; }
+.evx-shell[data-tema="oscuro"] .cmb-caja-precio, .evx-shell[data-tema="oscuro"] .cmb-btn { background: #4b2f66; border-color: #70508c; color: #f6edfb; }
+.evx-shell[data-tema="oscuro"] .cmb-stat strong, .evx-shell[data-tema="oscuro"] .cmb-det-info h2, .evx-shell[data-tema="oscuro"] .cmb-panel h4, .evx-shell[data-tema="oscuro"] .cmb-migas span, .evx-shell[data-tema="oscuro"] .cmb-rel strong, .evx-shell[data-tema="oscuro"] .cmb-relacionados h4 { color: #fff; }
+.evx-shell[data-tema="oscuro"] .cmb-caja-precio strong, .evx-shell[data-tema="oscuro"] .cmb-precios .total td, .evx-shell[data-tema="oscuro"] .cmb-rel em { color: #f0c85a; }
+.evx-horizontal[data-tema="oscuro"] .cmb-det-top, .evx-horizontal[data-tema="oscuro"] .cmb-panel, .evx-horizontal[data-tema="oscuro"] .cmb-rel { background: #3f2756; border-color: #6a4a85; color: #f6edfb; }
+.evx-horizontal[data-tema="oscuro"] .cmb-caja-precio { background: #4b2f66; border-color: #70508c; color: #f6edfb; }
+.evx-horizontal[data-tema="oscuro"] .cmb-det-info h2, .evx-horizontal[data-tema="oscuro"] .cmb-panel h4, .evx-horizontal[data-tema="oscuro"] .cmb-migas span, .evx-horizontal[data-tema="oscuro"] .cmb-rel strong, .evx-horizontal[data-tema="oscuro"] .cmb-relacionados h4 { color: #fff; }
+.evx-horizontal[data-tema="oscuro"] .cmb-caja-precio strong, .evx-horizontal[data-tema="oscuro"] .cmb-precios .total td, .evx-horizontal[data-tema="oscuro"] .cmb-rel em { color: #f0c85a; }

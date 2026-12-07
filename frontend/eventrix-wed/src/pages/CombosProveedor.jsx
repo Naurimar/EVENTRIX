@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Boxes, ChevronRight, DollarSign, MapPin, Pencil, Plus, RefreshCw, Save, Sparkles, Star, Tag, Trash2, Users, X } from "lucide-react";
+import { Boxes, Gift, Layers, Tag as EtiquetaIco, ChevronRight, DollarSign, MapPin, Pencil, Plus, RefreshCw, Save, Sparkles, Star, Tag, Trash2, Users, X } from "lucide-react";
 import { combosApi, serviciosApi } from "../services/api";
 import { useNotificaciones } from "../context/NotificacionesContext";
 import { moneda, urlImagen } from "./servicios/utilidades";
@@ -7,7 +7,7 @@ import Selector from "../components/Selector";
 import CalendarioFechas from "../components/CalendarioFechas";
 import { validarDireccion } from "../utils/validaciones";
 import { ArteCalendario, ArteCarpa, ArteLista } from "./ilustracionesCombo";
-import { TarjetaComboProveedor } from "../components/TarjetasCombo";
+import { DetalleCombo, TarjetaComboProveedor } from "../components/TarjetasCombo";
 import { ORDENES_COMBO, ordenarCombos } from "../utils/combos";
 import "../styles/Servicios.css";
 
@@ -32,6 +32,7 @@ export default function CombosProveedor() {
   const [subiendo, setSubiendo] = useState(null);
   const [bloqueadas, setBloqueadas] = useState([]);
   const [orden, setOrden] = useState("recientes");
+  const [viendo, setViendo] = useState(null);
 
   const cargar = useCallback(() => {
     combosApi.mios().then(setCombos).catch((e) => { setCombos([]); notificar(e.message, "error"); });
@@ -138,6 +139,21 @@ export default function CombosProveedor() {
     } catch (err) {
       notificar(err.message, "error");
     }
+  }
+
+  if (viendo && !form) {
+    return (
+      <section className="sv-seccion">
+        <DetalleCombo
+          key={viendo.idCombo}
+          c={viendo}
+          modo="proveedor"
+          onVolver={() => setViendo(null)}
+          onEditar={(c) => { setViendo(null); editar(c); }}
+          onEliminar={async (c) => { await eliminar(c); setViendo(null); }}
+        />
+      </section>
+    );
   }
 
   return (
@@ -312,8 +328,13 @@ export default function CombosProveedor() {
         <p className="sv-vacio">Todavía no has creado combos.</p>
       ) : combos.length > 0 && (
         <>
+          <div className="cmb-stats">
+            <div className="cmb-stat"><Boxes size={22} /><div><strong>{combos.filter((c) => c.activo !== false).length}</strong><small>Combos activos</small></div></div>
+            <div className="cmb-stat"><EtiquetaIco size={22} /><div><strong>{combos.filter((c) => Number(c.descuentoPct) > 0).length}</strong><small>Con descuento</small></div></div>
+            <div className="cmb-stat"><Layers size={22} /><div><strong>{combos.reduce((a, c) => a + c.servicios.length, 0)}</strong><small>Servicios en combos</small></div></div>
+          </div>
           <div className="cmb-barra">
-            <h3>Mis combos ({combos.length})</h3>
+            <h3><Gift size={18} /> Mis combos ({combos.length})</h3>
             <label className="cmb-orden">Ordenar por:
               <select value={orden} onChange={(e) => setOrden(e.target.value)}>
                 {Object.entries(ORDENES_COMBO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
@@ -322,7 +343,7 @@ export default function CombosProveedor() {
           </div>
           <div className="cmb-lista">
             {ordenarCombos(combos, orden).map((c) => (
-              <TarjetaComboProveedor key={c.idCombo} c={c} onEditar={editar} onEliminar={eliminar} />
+              <TarjetaComboProveedor key={c.idCombo} c={c} onVer={setViendo} onEditar={editar} onEliminar={eliminar} />
             ))}
           </div>
         </>

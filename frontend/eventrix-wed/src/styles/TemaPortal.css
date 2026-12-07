@@ -2374,3 +2374,4 @@ td.sv-acc > *:last-child {
 .evx-horizontal .cl-combos-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 .evx-horizontal .cl-combos-todos { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; color: #6a1b9a; font: inherit; font-weight: 700; cursor: pointer; }
 .evx-horizontal[data-tema="oscuro"] .cl-combos-todos { color: #f0c85a; }
+.evx-horizontal .cl-combos-acciones { display: inline-flex; align-items: center; gap: 14px; flex-wrap: wrap; }

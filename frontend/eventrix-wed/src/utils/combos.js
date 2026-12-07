@@ -27,3 +27,22 @@ export function ordenarCombos(lista, orden) {
   else copia.sort((a, b) => num(b.idCombo) - num(a.idCombo));
   return copia;
 }
+
+/** Imágenes de los servicios del combo (para la galería). */
+export function fotosDeCombo(combo) {
+  return (combo?.servicios || []).map((s) => s.imagenUrl).filter(Boolean);
+}
+
+/** Lo que incluye el combo: las líneas de «qué incluye» de cada servicio, sin repetir. */
+export function incluyeDeCombo(combo) {
+  const vistos = new Set();
+  const lista = [];
+  (combo?.servicios || []).forEach((s) => {
+    String(s.incluye || "").split(/\r?\n/).map((x) => x.trim()).filter(Boolean).forEach((x) => {
+      const k = x.toLowerCase();
+      if (!vistos.has(k)) { vistos.add(k); lista.push(x); }
+    });
+  });
+  if (lista.length === 0) (combo?.servicios || []).forEach((s) => lista.push(s.nombre));
+  return lista;
+}
