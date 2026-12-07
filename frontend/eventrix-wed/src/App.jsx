@@ -1135,7 +1135,7 @@ function App() {
                   <label>
                     Asunto <b>*</b>
                   </label>
-                  <Selector name="asunto" required defaultValue="">
+                  <select name="asunto" required defaultValue="" style={{appearance: "auto", WebkitAppearance: "menulist"}}>
                     <option value="" disabled>
                       Selecciona un asunto
                     </option>
@@ -1143,7 +1143,7 @@ function App() {
                     <option>Soporte técnico</option>
                     <option>Servicios</option>
                     <option>Otro</option>
-                  </Selector>
+                  </select>
                 </div>
 
                 <div>

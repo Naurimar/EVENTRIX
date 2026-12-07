@@ -288,3 +288,9 @@
         flex: 1;
     }
 }
+
+/* EVX filtros y contacto v2 */
+.evx-resultados-catalogo { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1rem; scroll-margin-top: 160px; padding:.65rem 0; }
+.evx-resultados-catalogo small { opacity:.85; }
+.cl-filtros select { width:100%; min-width:0; cursor:pointer; }
+@media(max-width:768px){ .evx-resultados-catalogo { scroll-margin-top: 210px; } }

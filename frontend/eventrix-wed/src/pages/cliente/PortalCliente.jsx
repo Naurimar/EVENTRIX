@@ -232,7 +232,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
     const r = (lista || []).filter((s) =>
       (!cat || (cat !== "COMBOS" && String(s.idTipo) === String(cat))) &&
       (!ciudadFiltro || String(s.idCiudad) === String(ciudadFiltro)) &&
-      (!soloFav || favoritos.includes(s.idServicio)) &&
+      (!soloFav || favoritos.some(id => String(id) === String(s.idServicio))) &&
       (!precioMax || Number(s.precio) <= Number(precioMax)) &&
       (!q.trim() || `${s.nombre} ${s.proveedor} ${s.categoria}`.toLowerCase().includes(q.trim().toLowerCase())));
     if (orden === "menor") r.sort((a, b) => Number(a.precio) - Number(b.precio));
@@ -241,15 +241,35 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
     return r;
   }, [lista, cat, q, orden, precioMax, soloFav, favoritos, ciudadFiltro]);
 
+  const normalizar = (v) => String(v ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
   const ciudadesDisponibles = useMemo(() => {
     const mapa = new Map();
-    (lista || []).forEach((s) => { if (s.idCiudad) mapa.set(String(s.idCiudad), `${s.ciudad}${s.departamento ? ` (${s.departamento})` : ""}`); });
-    return [...mapa.entries()].sort((a, b) => a[1].localeCompare(b[1], "es"));
-  }, [lista]);
+    [...(lista || []), ...combos].forEach(s => {
+      if (s.idCiudad && s.ciudad) mapa.set(String(s.idCiudad), `${s.ciudad}${s.departamento ? ` (${s.departamento})` : ""}`);
+    });
+    return [...mapa.entries()].sort((a,b) => a[1].localeCompare(b[1], "es"));
+  }, [lista, combos]);
 
-  const combosVisibles = useMemo(() => ordenarCombos(
-    combos.filter((c) => !q.trim() || `${c.nombre} ${c.proveedor} ${(c.servicios || []).map((x) => x.nombre).join(" ")}`.toLowerCase().includes(q.trim().toLowerCase())),
-    ordenCombos), [combos, q, ordenCombos]);
+  const combosVisibles = useMemo(() => {
+    const categoria = cats.find(c => String(c.idTipo) === String(cat));
+    const resultados = combos.filter(c => {
+      const items = c.servicios || [];
+      const coincideCat = !cat || cat === "COMBOS" || items.some(x =>
+        String(x.idTipo ?? "") === String(cat) ||
+        (categoria?.nombre && normalizar(x.categoria) === normalizar(categoria.nombre)));
+      return coincideCat &&
+        (!ciudadFiltro || String(c.idCiudad ?? "") === String(ciudadFiltro)) &&
+        (!precioMax || (c.precioFinal != null && Number(c.precioFinal) <= Number(precioMax))) &&
+        (!soloFav || favCombos.some(id => String(id) === String(c.idCombo))) &&
+        (!q.trim() || normalizar(`${c.nombre} ${c.proveedor} ${items.map(x => `${x.nombre} ${x.categoria || ""}`).join(" ")}`).includes(normalizar(q)));
+    });
+    if (orden === "mejor") return resultados.sort((a,b) => Number(b.calificacion || 0) - Number(a.calificacion || 0));
+    return ordenarCombos(resultados, ["menor", "mayor"].includes(orden) ? orden : ordenCombos);
+  }, [combos, cats, cat, q, ordenCombos, orden, ciudadFiltro, precioMax, soloFav, favCombos]);
+
+  const irResultados = () => requestAnimationFrame(() => document.getElementById("evx-resultados-catalogo")?.scrollIntoView({behavior: "smooth", block: "start"}));
+  const elegirCategoria = (id) => { setCat(id); irResultados(); };
+  const filtrosActivos = Boolean(orden || ciudadFiltro || precioMax || soloFav || q.trim());
 
   if (comboAbierto) {
     const yaEsta = seleccion.some((x) => x.idCombo === comboAbierto.idCombo);
@@ -278,23 +298,23 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
     <section className="cl-pagina">
       <header className="cl-encabezado cl-enc-icono"><span className="cl-enc-badge"><CalendarDays size={26} /></span><div><h2>Servicios para tu evento</h2><p>Descubre, compara y elige los mejores proveedores</p></div></header>
       <Aviso aviso={aviso} />
-      <label className="cl-buscar"><Search size={16} />
+      <div className="cl-buscar"><Search size={16} />
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Buscar servicios o proveedores…" maxLength={80} />
         <button type="button" className="cl-btn-borde pequeno" onClick={() => setVerFiltros(!verFiltros)}>Filtros <SlidersHorizontal size={14} /></button>
-      </label>
+      </div>
       {verFiltros && (
         <div className="cl-tarjeta cl-filtros">
           <label>Ordenar por
-            <Selector value={filtrosBorrador.orden} onChange={(e) => setFiltrosBorrador(f => ({...f, orden: e.target.value}))}>
+            <select value={filtrosBorrador.orden} onChange={(e) => { const valor = e.target.value; setFiltrosBorrador(f => ({...f, orden: valor})); }} style={{appearance: "auto", WebkitAppearance: "menulist"}}>
               <option value="">Relevancia</option><option value="menor">Precio: menor a mayor</option>
               <option value="mayor">Precio: mayor a menor</option><option value="mejor">Mejor calificados</option>
-            </Selector>
+            </select>
           </label>
           <label>Ciudad
-            <Selector value={filtrosBorrador.ciudad} onChange={(e) => setFiltrosBorrador(f => ({...f, ciudad: e.target.value}))}>
+            <select value={filtrosBorrador.ciudad} onChange={(e) => { const valor = e.target.value; setFiltrosBorrador(f => ({...f, ciudad: valor})); }} style={{appearance: "auto", WebkitAppearance: "menulist"}}>
               <option value="">Todas las ciudades</option>
               {ciudadesDisponibles.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
-            </Selector>
+            </select>
           </label>
           <label>Precio máximo (COP)
             <input data-validar="decimal" inputMode="decimal" value={filtrosBorrador.precio} placeholder="Sin límite" onChange={(e) => setFiltrosBorrador(f => ({...f, precio: filtrarDigitos(e.target.value, 12)}))} />
@@ -308,6 +328,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
                   orden: "", ciudad: "", precio: "", favoritos: false
                 });
                 setOrden("");
+                setOrdenCombos("recientes");
                 setCiudadFiltro("");
                 setPrecioMax("");
                 setSoloFav(false);
@@ -322,6 +343,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
                 setPrecioMax(filtrosBorrador.precio);
                 setSoloFav(filtrosBorrador.favoritos);
                 setVerFiltros(false);
+                irResultados();
               }}>
               <Search size={18} /> Buscar
             </button>
@@ -353,7 +375,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
                     <span>{i.categoria} <small>({i.obligatorio ? "obligatorio" : "opcional"})</small></span>
                     {cubierta(i)
                       ? <small className="cl-paso-ok">Elegido</small>
-                      : <button type="button" className="cl-btn-borde pequeno" onClick={() => setCat(i.idTipo)}>Elegir</button>}
+                      : <button type="button" className="cl-btn-borde pequeno" onClick={() => elegirCategoria(i.idTipo)}>Elegir</button>}
                   </li>
                 ))}
               </ul>
@@ -365,37 +387,45 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
         </div>
       )}
       <div className="cl-cats">
-        <button type="button" className={!cat ? "activo" : ""} onClick={() => setCat("")}>Todos</button>
-        {combos.length > 0 && <button type="button" className={cat === "COMBOS" ? "activo" : ""} onClick={() => setCat("COMBOS")}><Gift size={18} />Combos</button>}
+        <button type="button" className={!cat ? "activo" : ""} onClick={() => elegirCategoria("")}>Todos</button>
+        {combos.length > 0 && <button type="button" className={cat === "COMBOS" ? "activo" : ""} onClick={() => elegirCategoria("COMBOS")}><Gift size={18} />Combos</button>}
         {cats.map((c) => (
-          <button type="button" key={c.idTipo} className={String(cat) === String(c.idTipo) ? "activo" : ""} onClick={() => setCat(c.idTipo)}>{(() => { const Icono = iconoCategoria(c.nombre); return <Icono size={18} />; })()}{c.nombre}</button>
+          <button type="button" key={c.idTipo} className={String(cat) === String(c.idTipo) ? "activo" : ""} onClick={() => elegirCategoria(c.idTipo)}>{(() => { const Icono = iconoCategoria(c.nombre); return <Icono size={18} />; })()}{c.nombre}</button>
         ))}
       </div>
-      {combos.length > 0 && (cat === "" || cat === "COMBOS") && (
+      <div id="evx-resultados-catalogo" className="evx-resultados-catalogo" aria-live="polite">
+        <strong>{lista === null ? "Cargando servicios…" : `${filtrados.length} servicios · ${combosVisibles.length} combos`}</strong>
+        {orden && <small>{({menor:"Precio: menor a mayor", mayor:"Precio: mayor a menor", mejor:"Mejor calificados"})[orden]}</small>}
+        {filtrosActivos && <button type="button" className="cl-link" onClick={() => {
+          setOrden(""); setOrdenCombos("recientes"); setCiudadFiltro(""); setPrecioMax(""); setSoloFav(false); setQ("");
+          setFiltrosBorrador({orden:"", ciudad:"", precio:"", favoritos:false});
+        }}>Quitar filtros activos</button>}
+      </div>
+      {combos.length > 0 && (cat === "" || cat === "COMBOS" || combosVisibles.length > 0) && (
         <div className="cl-combos">
           <div className="cl-combos-cab">
             <strong><Gift size={18} /> Combos disponibles ({combosVisibles.length})</strong>
             <span className="cl-combos-acciones">
               <label className="cmb-orden">Ordenar por:
-                <select value={ordenCombos} onChange={(e) => setOrdenCombos(e.target.value)}>
+                <select value={["menor", "mayor"].includes(orden) ? orden : ordenCombos} onChange={(e) => { const v = e.target.value; setOrdenCombos(v); setOrden(["menor", "mayor"].includes(v) ? v : ""); setFiltrosBorrador(f => ({...f, orden: ["menor", "mayor"].includes(v) ? v : ""})); }}>
                   {Object.entries(ORDENES_COMBO).map(([v, t]) => <option key={v} value={v}>{t}</option>)}
                 </select>
               </label>
               {cat === "" && combosVisibles.length > 3 && (
-                <button type="button" className="cl-combos-todos" onClick={() => setCat("COMBOS")}>Ver todos los combos <ArrowRight size={15} /></button>
+                <button type="button" className="cl-combos-todos" onClick={() => elegirCategoria("COMBOS")}>Ver todos los combos <ArrowRight size={15} /></button>
               )}
             </span>
           </div>
           {combosVisibles.length === 0 ? <p className="cl-vacio">No hay combos que coincidan con tu búsqueda.</p> : (
             <div className="cmb-lista">
-              {(cat === "COMBOS" ? combosVisibles : combosVisibles.slice(0, 3)).map((c) => (
+              {(cat || filtrosActivos ? combosVisibles : combosVisibles.slice(0, 3)).map((c) => (
                 <TarjetaComboCliente key={c.idCombo} c={c} onVer={setComboAbierto} />
               ))}
             </div>
           )}
         </div>
       )}
-      {cat === "COMBOS" ? null : lista === null ? <Cargando /> : filtrados.length === 0 ? <p className="cl-vacio">No hay servicios que coincidan con tu búsqueda.</p> : (
+      {cat === "COMBOS" ? null : lista === null ? <Cargando /> : filtrados.length === 0 ? <p className="cl-vacio">{combosVisibles.length ? "No hay servicios individuales para estos filtros. Consulta los combos disponibles." : "No hay servicios publicados que coincidan con tu búsqueda. Prueba otra categoría o limpia los filtros."}</p> : (
         <div className="cl-servicios-grid">
           {filtrados.map((s) => (
             <article className="cl-servicio-card" key={s.idServicio}>
