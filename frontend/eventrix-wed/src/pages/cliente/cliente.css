@@ -204,3 +204,87 @@
         white-space: nowrap !important;
     }
 }
+
+/* EVENTRIX - Ajustes responsive finales */
+
+.evx-acciones-filtros {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    width: 100%;
+}
+
+.evx-acciones-filtros button {
+    min-height: 44px;
+}
+
+@media (max-width: 768px) {
+
+    .cl-pagina {
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    .cl-resumen {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        box-sizing: border-box;
+        overflow-wrap: anywhere;
+        position: static !important;
+    }
+
+    .cl-resumen > div {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .cl-resumen button {
+        width: 100%;
+        white-space: normal;
+    }
+
+    .cl-pagina div:has(> .cl-resumen) {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        gap: 16px !important;
+    }
+
+    .cl-pagina div:has(> .cl-resumen) > * {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+    }
+
+    .cl-modal {
+        z-index: 10000 !important;
+        padding: 12px !important;
+        box-sizing: border-box;
+    }
+
+    .cl-modal-caja {
+        width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto !important;
+        box-sizing: border-box;
+    }
+
+    .cl-filtros {
+        width: 100%;
+        box-sizing: border-box;
+    }
+
+    .cl-filtros > label:not(.cl-check) {
+        width: 100%;
+        min-width: 0;
+    }
+
+    .evx-acciones-filtros > button {
+        flex: 1;
+    }
+}

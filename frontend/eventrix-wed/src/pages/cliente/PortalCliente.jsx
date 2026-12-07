@@ -201,6 +201,10 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
   };
   const [ciudadFiltro, setCiudadFiltro] = useState("");
   const [precioMax, setPrecioMax] = useState("");
+  const [filtrosBorrador, setFiltrosBorrador] = useState({
+    orden: "", ciudad: "", precio: "", favoritos: false
+  });
+
   const [soloFav, setSoloFav] = useState(false);
   const [favoritos, setFavoritos] = useState(() => leerSeleccion("eventrix_favoritos"));
   const alternarFav = (id) => {
@@ -281,22 +285,48 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
       {verFiltros && (
         <div className="cl-tarjeta cl-filtros">
           <label>Ordenar por
-            <Selector value={orden} onChange={(e) => setOrden(e.target.value)}>
+            <Selector value={filtrosBorrador.orden} onChange={(e) => setFiltrosBorrador(f => ({...f, orden: e.target.value}))}>
               <option value="">Relevancia</option><option value="menor">Precio: menor a mayor</option>
               <option value="mayor">Precio: mayor a menor</option><option value="mejor">Mejor calificados</option>
             </Selector>
           </label>
           <label>Ciudad
-            <Selector value={ciudadFiltro} onChange={(e) => setCiudadFiltro(e.target.value)}>
+            <Selector value={filtrosBorrador.ciudad} onChange={(e) => setFiltrosBorrador(f => ({...f, ciudad: e.target.value}))}>
               <option value="">Todas las ciudades</option>
               {ciudadesDisponibles.map(([id, nombre]) => <option key={id} value={id}>{nombre}</option>)}
             </Selector>
           </label>
           <label>Precio máximo (COP)
-            <input data-validar="decimal" inputMode="decimal" value={precioMax} placeholder="Sin límite" onChange={(e) => setPrecioMax(filtrarDigitos(e.target.value, 12))} />
+            <input data-validar="decimal" inputMode="decimal" value={filtrosBorrador.precio} placeholder="Sin límite" onChange={(e) => setFiltrosBorrador(f => ({...f, precio: filtrarDigitos(e.target.value, 12)}))} />
           </label>
-          <label className="cl-check"><input type="checkbox" checked={soloFav} onChange={(e) => setSoloFav(e.target.checked)} /> Solo favoritos</label>
-          <button type="button" className="cl-link" onClick={() => { setOrden(""); setCiudadFiltro(""); setPrecioMax(""); setSoloFav(false); setCat(""); setQ(""); }}>Limpiar filtros</button>
+          <label className="cl-check"><input type="checkbox" checked={filtrosBorrador.favoritos} onChange={(e) => setFiltrosBorrador(f => ({...f, favoritos: e.target.checked}))} /> Solo favoritos</label>
+          
+          <div className="evx-acciones-filtros">
+            <button type="button" className="cl-link"
+              onClick={() => {
+                setFiltrosBorrador({
+                  orden: "", ciudad: "", precio: "", favoritos: false
+                });
+                setOrden("");
+                setCiudadFiltro("");
+                setPrecioMax("");
+                setSoloFav(false);
+              }}>
+              Limpiar filtros
+            </button>
+
+            <button type="button" className="cl-btn-oro"
+              onClick={() => {
+                setOrden(filtrosBorrador.orden);
+                setCiudadFiltro(filtrosBorrador.ciudad);
+                setPrecioMax(filtrosBorrador.precio);
+                setSoloFav(filtrosBorrador.favoritos);
+                setVerFiltros(false);
+              }}>
+              <Search size={18} /> Buscar
+            </button>
+          </div>
+
         </div>
       )}
       {plantillas.length > 0 && (

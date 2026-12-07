@@ -686,3 +686,19 @@
     flex-direction: column;
   }
 }
+
+/* EVENTRIX - Modales moviles */
+@media (max-width: 768px) {
+.eventos-modal-fondo {
+        z-index: 10000 !important;
+        inset: 0 !important;
+        padding: 12px !important;
+        box-sizing: border-box !important;
+    }
+.eventos-modal {
+        max-width: 100% !important;
+        max-height: calc(100dvh - 24px) !important;
+        overflow-y: auto !important;
+        box-sizing: border-box !important;
+    }
+}
