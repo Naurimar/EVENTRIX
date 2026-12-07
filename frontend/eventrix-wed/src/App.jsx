@@ -153,6 +153,7 @@ function App() {
   const [error, setError] = useState("");
   const [googleDisponible, setGoogleDisponible] = useState(false);
   const [politicaAceptada, setPoliticaAceptada] = useState(false);
+  const [comisionAceptada, setComisionAceptada] = useState(false);
   const politicaActual = useRef(false);
 
   const googleButtonRef = useRef(null);
@@ -321,6 +322,12 @@ function App() {
       }
     }
 
+
+    if (tipoCuentaRegistro === "PROVEEDOR" && !comisionAceptada) {
+      notificar("Debes aceptar la comisión comercial del 10 % de EVENTRIX.", "warning");
+      return;
+    }
+
     if (!politicaAceptada) {
       notificar("Marca la casilla de la política de privacidad para poder registrarte.", "warning");
       return;
@@ -395,6 +402,7 @@ function App() {
         );
         setPasoRegistroProveedor(1);
         setPoliticaAceptada(false);
+        setComisionAceptada(false);
         setDocumentoCedulaTitular(null);
         setDocumentoRut(null);
         setDocumentoCamaraComercio(null);
@@ -457,6 +465,7 @@ function App() {
       });
       setVista("panel");
       setPoliticaAceptada(false);
+        setComisionAceptada(false);
       notificar("Cuenta creada correctamente.", "success");
       setNombreRegistro("");
       setCorreoRegistro("");
@@ -2113,7 +2122,54 @@ function App() {
                               </div>
                             </div>
                             <CasillaPolitica aceptada={politicaAceptada} onCambio={setPoliticaAceptada} />
-                            <div className="proveedor-acciones">
+
+<fieldset style={{
+  border: "1px solid #d8bce8",
+  borderRadius: "12px",
+  padding: "15px",
+  margin: "15px 0",
+  lineHeight: 1.6,
+  overflowWrap: "anywhere"
+}}>
+  <legend style={{fontWeight: 700}}>
+    Condiciones comerciales de EVENTRIX
+  </legend>
+
+  <p>
+    EVENTRIX aplicará una comisión comercial del
+    <strong> 10 % </strong>
+    sobre cada servicio contratado y pagado mediante
+    la plataforma. El proveedor recibirá el
+    <strong> 90 % </strong>
+    del valor del servicio.
+  </p>
+
+  <p>
+    EVENTRIX asumirá los costos de procesamiento
+    de la pasarela de pagos dentro de su comisión.
+  </p>
+
+  <label style={{
+    display: "flex",
+    alignItems: "flex-start",
+    gap: "10px",
+    cursor: "pointer"
+  }}>
+    <input
+      type="checkbox"
+      checked={comisionAceptada}
+      onChange={(e) => setComisionAceptada(e.target.checked)}
+      required
+      style={{flexShrink: 0, width: "18px", height: "18px"}}
+    />
+    <span>
+      He leído y acepto la comisión comercial del
+      10 % de EVENTRIX.
+    </span>
+  </label>
+</fieldset>
+
+<div className="proveedor-acciones">
                               <button
                                 className="proveedor-btn-atras"
                                 type="button"
@@ -2124,7 +2180,7 @@ function App() {
                               <button
                                 className="btn-login"
                                 type="submit"
-                                disabled={cargando}
+                                disabled={cargando || !comisionAceptada || !politicaAceptada}
                               >
                                 {cargando
                                   ? "Enviando solicitud..."
