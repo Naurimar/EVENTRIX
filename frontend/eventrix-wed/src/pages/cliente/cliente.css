@@ -170,3 +170,37 @@
         padding: .55rem .8rem;
     }
 }
+
+/* Correccion del buscador en celulares */
+@media (max-width: 768px) {
+    .cl-pagina .cl-buscar {
+        display: flex !important;
+        align-items: center !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+        padding: 8px 10px !important;
+        gap: 8px !important;
+    }
+
+    .cl-pagina .cl-buscar input {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        width: 0 !important;
+        font-size: 14px !important;
+    }
+
+    .cl-pagina .cl-buscar > svg {
+        flex-shrink: 0 !important;
+    }
+
+    .cl-pagina .cl-buscar > button {
+        flex: 0 0 auto !important;
+        position: static !important;
+        transform: none !important;
+        margin: 0 !important;
+        padding: 10px 14px !important;
+        font-size: 13px !important;
+        white-space: nowrap !important;
+    }
+}
