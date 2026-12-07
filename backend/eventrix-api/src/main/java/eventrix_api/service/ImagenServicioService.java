@@ -1,6 +1,7 @@
 package eventrix_api.service;
 
 import eventrix_api.model.Usuario;
+import com.cloudinary.Cloudinary;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.PathResource;
@@ -76,6 +77,11 @@ public class ImagenServicioService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No se pudo leer la imagen");
         }
 
+        String cloudUrl = System.getenv("CLOUDINARY_URL");
+        if (cloudUrl != null && !cloudUrl.isBlank()) {
+            return subirCloudinary(archivo, extension);
+        }
+
         String nombre = UUID.randomUUID() + "." + extension;
         Path destino = directorio.resolve(nombre).normalize();
         if (!destino.startsWith(directorio)) {
@@ -126,6 +132,14 @@ public class ImagenServicioService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     esVideo ? "El video no puede pesar más de 40 MB" : "La foto no puede pesar más de 5 MB");
         }
+        String cloudUrl = System.getenv("CLOUDINARY_URL");
+        if (cloudUrl != null && !cloudUrl.isBlank()) {
+            return Map.of(
+                "url", subirCloudinary(archivo, extension),
+                "tipo", esVideo ? "VIDEO" : "FOTO"
+            );
+        }
+
         String nombre = UUID.randomUUID() + "." + extension;
         Path destino = directorio.resolve(nombre).normalize();
         if (!destino.startsWith(directorio)) {
@@ -137,6 +151,42 @@ public class ImagenServicioService {
             throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "No se pudo guardar el archivo");
         }
         return Map.of("url", RUTA_PUBLICA + nombre, "tipo", esVideo ? "VIDEO" : "FOTO");
+    }
+
+
+    private String subirCloudinary(
+            MultipartFile archivo, String extension) {
+        try (InputStream in = archivo.getInputStream()) {
+            Cloudinary cloudinary = new Cloudinary(
+                System.getenv("CLOUDINARY_URL")
+            );
+
+            boolean video = extension.equals("mp4")
+                || extension.equals("webm");
+
+            Map<?, ?> resultado = cloudinary.uploader().upload(
+                in,
+                Map.of(
+                    "resource_type", video ? "video" : "image",
+                    "public_id", UUID.randomUUID().toString(),
+                    "overwrite", false
+                )
+            );
+
+            Object url = resultado.get("secure_url");
+
+            if (url == null) {
+                throw new IOException("URL no disponible");
+            }
+
+            return url.toString();
+
+        } catch (Exception e) {
+            throw new ResponseStatusException(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "No se pudo subir el archivo a Cloudinary"
+            );
+        }
     }
 
     public Resource cargar(String nombre) {
