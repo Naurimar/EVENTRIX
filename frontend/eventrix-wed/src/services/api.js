@@ -293,10 +293,20 @@ export const solicitudesServicioApi = {
       method: "POST",
       body: cuerpo({ motivo }),
     }),
-  resolverCancelacion: (id, accion) =>
+  resolverCancelacion: (id, accion, motivo = null) =>
     servicioRequest(`/solicitudes-servicio/${id}/cancelacion`, {
       method: "PATCH",
-      body: cuerpo({ accion }),
+      body: cuerpo({ accion, motivo }),
+    }),
+  pedirCambioFecha: (id, fecha, motivo) =>
+    servicioRequest(`/solicitudes-servicio/${id}/cambio-fecha`, {
+      method: "POST",
+      body: cuerpo({ fecha, motivo }),
+    }),
+  resolverCambioFecha: (id, accion, motivo = null) =>
+    servicioRequest(`/solicitudes-servicio/${id}/cambio-fecha`, {
+      method: "PATCH",
+      body: cuerpo({ accion, motivo }),
     }),
   cancelar: (id, motivo) =>
     servicioRequest(`/solicitudes-servicio/${id}/cancelar`, {

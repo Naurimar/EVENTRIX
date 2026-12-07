@@ -20,6 +20,7 @@ import EventosPage from "../eventos/EventosPage";
 import imgA from "../../assets/images/hero-eventrix.jpg";
 import "./cliente.css";
 import Selector from "../../components/Selector";
+import { AvisosReserva, ModalMotivo, ModalCambioFecha, BotonCambioFecha } from "../../components/PlazosReserva";
 
 /* ---------------- Mi selección (carrito) ---------------- */
 
@@ -605,6 +606,8 @@ export function MisReservas() {
 
   const [pidiendoMotivo, setPidiendoMotivo] = useState(null);
   const [motivoTexto, setMotivoTexto] = useState("");
+  const [cambiandoFecha, setCambiandoFecha] = useState(null);
+  const [rechazandoCancelacion, setRechazandoCancelacion] = useState(null);
   const cancelar = (s) => { setMotivoTexto(""); setPidiendoMotivo(s); };
   const confirmarCancelacion = async () => {
     const s = pidiendoMotivo;
@@ -625,13 +628,24 @@ export function MisReservas() {
     }
     catch (e) { setAviso({ tipo: "error", texto: e.message }); } finally { setCancelando(null); }
   };
-  const resolverCancelacion = async (s, accion) => {
+  const resolverCancelacion = async (s, accion, motivo = null) => {
+    // Rechazar una cancelación exige explicar el motivo a la otra parte.
+    if (accion !== "ACEPTAR" && motivo === null) { setRechazandoCancelacion(s); return false; }
     setCancelando(s.idSolicitud);
     try {
-      await solicitudesServicioApi.resolverCancelacion(s.idSolicitud, accion);
+      await solicitudesServicioApi.resolverCancelacion(s.idSolicitud, accion, motivo);
       setAviso({ tipo: "ok", texto: accion === "ACEPTAR" ? "Cancelación aceptada." : "Cancelación rechazada." });
       recargar();
-    } catch (e) { setAviso({ tipo: "error", texto: e.message }); } finally { setCancelando(null); }
+      return true;
+    } catch (e) { setAviso({ tipo: "error", texto: e.message }); return false; } finally { setCancelando(null); }
+  };
+  const pedirCambioFecha = async (s, fecha, motivo) => {
+    try {
+      await solicitudesServicioApi.pedirCambioFecha(s.idSolicitud, fecha, motivo);
+      setAviso({ tipo: "ok", texto: "Le enviamos tu solicitud de cambio de fecha al proveedor. Te avisaremos su respuesta." });
+      recargar();
+      return true;
+    } catch (e) { setAviso({ tipo: "error", texto: e.message }); return false; }
   };
 
   return (
@@ -646,6 +660,17 @@ export function MisReservas() {
         </label>
       </header>
       <Aviso aviso={aviso} />
+      {cambiandoFecha && <ModalCambioFecha reserva={cambiandoFecha} onCerrar={() => setCambiandoFecha(null)} onEnviar={pedirCambioFecha} />}
+      {rechazandoCancelacion && (
+        <ModalMotivo
+          titulo="Rechazar cancelación"
+          texto={`Cuéntale a la otra parte por qué no aceptas la cancelación de «${rechazandoCancelacion.servicio}».`}
+          placeholder="Razón del rechazo (mínimo 10 caracteres)"
+          boton="Rechazar cancelación"
+          onCerrar={() => setRechazandoCancelacion(null)}
+          onEnviar={(motivo) => resolverCancelacion(rechazandoCancelacion, "RECHAZAR", motivo)}
+        />
+      )}
       {pidiendoMotivo && (
         <div className="eventrix-modal-overlay" role="presentation">
           <form className="eventrix-modal" role="dialog" aria-modal="true" onSubmit={(e) => { e.preventDefault(); confirmarCancelacion(); }}>
@@ -674,12 +699,17 @@ export function MisReservas() {
           {g.filas.map((s) => (
             <div className="cl-fila" key={s.idSolicitud}>
               <div className="cl-mini">{s.imagenUrl ? <img src={urlImagen(s.imagenUrl)} alt="" /> : "🎉"}</div>
-              <div className="cl-fila-texto"><strong>{s.servicio}</strong><small>Evento: {s.evento} · {s.proveedor}</small></div>
+              <div className="cl-fila-texto">
+                <strong>{s.servicio}</strong><small>Evento: {s.evento} · {s.proveedor}</small>
+                {s.estado === "RECHAZADA" && s.motivo && <small>Motivo: {s.motivo}</small>}
+                <AvisosReserva r={s} vista="cliente" estilo="cl" />
+              </div>
               <Chip estado={s.estado} />
               <div className="cl-acciones">
                 {["CONFIRMADA", "EN_EJECUCION", "FINALIZADA"].includes(s.estado) && <button type="button" className="cl-btn-borde pequeno" onClick={() => setPrivada(s)}>Chat y visitas</button>}
                 {s.estado === "PENDIENTE" && <button type="button" className="cl-btn-borde pequeno" disabled={cancelando === s.idSolicitud} onClick={() => cancelar(s)}>Cancelar</button>}
-                {["CONFIRMADA", "EN_EJECUCION"].includes(s.estado) && s.cancelacionEstado !== "SOLICITADA" && <button type="button" className="cl-btn-borde pequeno" disabled={cancelando === s.idSolicitud} onClick={() => cancelar(s)}>Solicitar cancelación</button>}
+                {["CONFIRMADA", "EN_EJECUCION"].includes(s.estado) && s.cancelacionEstado !== "SOLICITADA" && s.modificable !== false && <button type="button" className="cl-btn-borde pequeno" disabled={cancelando === s.idSolicitud} onClick={() => cancelar(s)}>Solicitar cancelación</button>}
+                <BotonCambioFecha r={s} estilo="cl" onPedir={setCambiandoFecha} />
                 {["CONFIRMADA", "EN_EJECUCION"].includes(s.estado) && s.cancelacionEstado === "SOLICITADA" && (
                   s.cancelacionPorRol && s.cancelacionPorRol !== "CLIENTE"
                     ? <>
