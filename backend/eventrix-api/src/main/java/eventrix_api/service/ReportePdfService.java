@@ -175,7 +175,7 @@ public class ReportePdfService {
             float yTitulo = TOPE - 60 - 2 * alto - 10 - 30;
             PdfDibujo.info(g, MARGEN + 10, yTitulo + 4, 20, VIOLETA, PdfDibujo.LILA_FONDO);
             g.texto("Análisis de Eventos", MARGEN + 28, yTitulo, B, 14, TINTA);
-            g.texto("Los indicadores reflejan la información disponible en el resumen almacenado en MongoDB.",
+            g.texto("Los indicadores reflejan la información actual consultada en la base de datos.",
                     MARGEN + 28, yTitulo - 14, N, 8, GRIS);
 
             float panelTop = yTitulo - 28;

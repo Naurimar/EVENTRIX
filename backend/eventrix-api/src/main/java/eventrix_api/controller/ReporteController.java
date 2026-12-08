@@ -56,7 +56,7 @@ public class ReporteController {
         ResumenReporte resumen =
                 reporteService.generarResumen();
 
-        reporteRepository.guardarResumen(resumen);
+        guardarResumenSinBloquear(resumen);
 
         return resumen;
     }
@@ -72,7 +72,7 @@ public class ReporteController {
         ResumenReporte resumen =
                 reporteService.generarResumen();
 
-        reporteRepository.guardarResumen(resumen);
+        guardarResumenSinBloquear(resumen);
 
         byte[] pdf =
                 reportePdfService.generarPdf(resumen);
@@ -94,4 +94,33 @@ public class ReporteController {
                 .headers(headers)
                 .body(pdf);
     }
+
+
+    private final java.util.concurrent.ThreadPoolExecutor executorMongo =
+        new java.util.concurrent.ThreadPoolExecutor(
+            1, 1, 0L,
+            java.util.concurrent.TimeUnit.MILLISECONDS,
+            new java.util.concurrent.ArrayBlockingQueue<>(1),
+            new java.util.concurrent.ThreadPoolExecutor.DiscardOldestPolicy()
+        );
+
+    private void guardarResumenSinBloquear(ResumenReporte resumen) {
+        executorMongo.execute(() -> {
+            try {
+                reporteRepository.guardarResumen(resumen);
+                System.out.println("EVENTRIX: resumen guardado en MongoDB.");
+            } catch (RuntimeException e) {
+                System.err.println(
+                    "EVENTRIX: MongoDB no disponible para reportes: "
+                    + e.getClass().getSimpleName()
+                );
+            }
+        });
+    }
+
+    @jakarta.annotation.PreDestroy
+    public void cerrarExecutorMongo() {
+        executorMongo.shutdownNow();
+    }
+
 }
