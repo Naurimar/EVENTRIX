@@ -154,18 +154,19 @@ public class ImagenServicioService {
     }
 
 
+
     private String subirCloudinary(
             MultipartFile archivo, String extension) {
-        try (InputStream in = archivo.getInputStream()) {
+        try {
             Cloudinary cloudinary = new Cloudinary(
-                System.getenv("CLOUDINARY_URL")
+                System.getenv("CLOUDINARY_URL").trim()
             );
 
             boolean video = extension.equals("mp4")
-                || extension.equals("webm");
+                    || extension.equals("webm");
 
             Map<?, ?> resultado = cloudinary.uploader().upload(
-                in,
+                archivo.getBytes(),
                 Map.of(
                     "resource_type", video ? "video" : "image",
                     "public_id", UUID.randomUUID().toString(),
@@ -175,13 +176,40 @@ public class ImagenServicioService {
 
             Object url = resultado.get("secure_url");
 
-            if (url == null) {
+            if (url == null || url.toString().isBlank()) {
                 throw new IOException("URL no disponible");
             }
+
+            System.out.println("EVENTRIX CLOUDINARY: Subida exitosa");
 
             return url.toString();
 
         } catch (Exception e) {
+            String m = String.valueOf(e.getMessage())
+                .toLowerCase(java.util.Locale.ROOT);
+
+            String motivo = "Error desconocido";
+
+            if (m.contains("signature")) {
+                motivo = "Firma invalida";
+            } else if (m.contains("api_key") || m.contains("api key")) {
+                motivo = "API Key invalida";
+            } else if (m.contains("ssl") || m.contains("handshake")) {
+                motivo = "Error SSL";
+            } else if (m.contains("timeout")) {
+                motivo = "Tiempo de espera agotado";
+            } else if (m.contains("401") || m.contains("403")) {
+                motivo = "Autenticacion rechazada";
+            } else if (m.contains("limit")) {
+                motivo = "Limite excedido";
+            }
+
+            System.err.println(
+                "EVENTRIX CLOUDINARY: "
+                + e.getClass().getSimpleName()
+                + " - " + motivo
+            );
+
             throw new ResponseStatusException(
                 HttpStatus.INTERNAL_SERVER_ERROR,
                 "No se pudo subir el archivo a Cloudinary"
