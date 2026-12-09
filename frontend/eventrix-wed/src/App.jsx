@@ -1135,7 +1135,7 @@ function App() {
                   <label>
                     Asunto <b>*</b>
                   </label>
-                  <select name="asunto" required defaultValue="" style={{appearance: "auto", WebkitAppearance: "menulist"}}>
+                  <select data-eventrix-asunto="true" name="asunto" required defaultValue="" style={{appearance: "auto", WebkitAppearance: "menulist"}}>
                     <option value="" disabled>
                       Selecciona un asunto
                     </option>
@@ -2427,3 +2427,16 @@ function App() {
 }
 
 export default App;
+
+
+if (typeof document !== "undefined") {
+    const estilo = document.createElement("style");
+    estilo.textContent = `
+        select[data-eventrix-asunto="true"] {
+            appearance: none !important;
+            -webkit-appearance: none !important;
+            -moz-appearance: none !important;
+        }
+    `;
+    document.head.appendChild(estilo);
+}
