@@ -993,7 +993,56 @@ export function Facturas() {
 
 function capitalizarNombre(valor) {
     if (typeof valor !== "string") return valor;
-    const texto = valor.trim();
+    
+    const tildes = {
+        fotografia: "fotografía",
+        fotografias: "fotografías",
+        decoracion: "decoración",
+        musica: "música",
+        organizacion: "organización",
+        animacion: "animación",
+        salon: "salón",
+        alimentacion: "alimentación",
+        iluminacion: "iluminación",
+        peluqueria: "peluquería",
+        reposteria: "repostería",
+        recreacion: "recreación",
+        celebracion: "celebración",
+        confiteria: "confitería",
+        coordinacion: "coordinación",
+        planeacion: "planeación",
+        recepcion: "recepción",
+        produccion: "producción",
+        filmacion: "filmación",
+        edicion: "edición",
+        sesion: "sesión",
+        tematica: "temática",
+        basico: "básico",
+        basica: "básica",
+        clasico: "clásico",
+        clasica: "clásica",
+        romantico: "romántico",
+        romantica: "romántica",
+        personalizado: "personalizado",
+        atencion: "atención",
+        gastronomia: "gastronomía",
+        pasteleria: "pastelería"
+    };
+
+    const texto = valor.trim().replace(
+        /\p{L}+/gu,
+        palabra => {
+            const corregida = tildes[palabra.toLowerCase()];
+            if (!corregida) return palabra;
+            if (palabra === palabra.toUpperCase()) {
+                return corregida.toUpperCase();
+            }
+            return palabra[0] === palabra[0].toUpperCase()
+                ? corregida[0].toUpperCase() + corregida.slice(1)
+                : corregida;
+        }
+    );
+
     return texto.charAt(0).toLocaleUpperCase("es-CO") + texto.slice(1);
 }
 
