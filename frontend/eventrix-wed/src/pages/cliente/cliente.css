@@ -294,3 +294,15 @@
 .evx-resultados-catalogo small { opacity:.85; }
 .cl-filtros select { width:100%; min-width:0; cursor:pointer; }
 @media(max-width:768px){ .evx-resultados-catalogo { scroll-margin-top: 210px; } }
+
+
+/* EVENTRIX: eliminar flechas nativas duplicadas */
+select {
+    appearance: none !important;
+    -webkit-appearance: none !important;
+    -moz-appearance: none !important;
+}
+
+select::-ms-expand {
+    display: none;
+}
