@@ -234,7 +234,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
       (!ciudadFiltro || String(s.idCiudad) === String(ciudadFiltro)) &&
       (!soloFav || favoritos.some(id => String(id) === String(s.idServicio))) &&
       (!precioMax || Number(s.precio) <= Number(precioMax)) &&
-      (!q.trim() || `${s.nombre} ${s.proveedor} ${s.categoria}`.toLowerCase().includes(q.trim().toLowerCase())));
+      (!q.trim() || `${capitalizarNombre(s.nombre)} ${s.proveedor} ${s.categoria}`.toLowerCase().includes(q.trim().toLowerCase())));
     if (orden === "menor") r.sort((a, b) => Number(a.precio) - Number(b.precio));
     if (orden === "mayor") r.sort((a, b) => Number(b.precio) - Number(a.precio));
     if (orden === "mejor") r.sort((a, b) => Number(b.calificacion || 0) - Number(a.calificacion || 0));
@@ -261,7 +261,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
         (!ciudadFiltro || String(c.idCiudad ?? "") === String(ciudadFiltro)) &&
         (!precioMax || (c.precioFinal != null && Number(c.precioFinal) <= Number(precioMax))) &&
         (!soloFav || favCombos.some(id => String(id) === String(c.idCombo))) &&
-        (!q.trim() || normalizar(`${c.nombre} ${c.proveedor} ${items.map(x => `${x.nombre} ${x.categoria || ""}`).join(" ")}`).includes(normalizar(q)));
+        (!q.trim() || normalizar(`${capitalizarNombre(c.nombre)} ${c.proveedor} ${items.map(x => `${x.nombre} ${x.categoria || ""}`).join(" ")}`).includes(normalizar(q)));
     });
     if (orden === "mejor") return resultados.sort((a,b) => Number(b.calificacion || 0) - Number(a.calificacion || 0));
     return ordenarCombos(resultados, ["menor", "mayor"].includes(orden) ? orden : ordenCombos);
@@ -390,7 +390,7 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
         <button type="button" className={!cat ? "activo" : ""} onClick={() => elegirCategoria("")}>Todos</button>
         {combos.length > 0 && <button type="button" className={cat === "COMBOS" ? "activo" : ""} onClick={() => elegirCategoria("COMBOS")}><Gift size={18} />Combos</button>}
         {cats.map((c) => (
-          <button type="button" key={c.idTipo} className={String(cat) === String(c.idTipo) ? "activo" : ""} onClick={() => elegirCategoria(c.idTipo)}>{(() => { const Icono = iconoCategoria(c.nombre); return <Icono size={18} />; })()}{c.nombre}</button>
+          <button type="button" key={c.idTipo} className={String(cat) === String(c.idTipo) ? "activo" : ""} onClick={() => elegirCategoria(c.idTipo)}>{(() => { const Icono = iconoCategoria(c.nombre); return <Icono size={18} />; })()}{capitalizarNombre(c.nombre)}</button>
         ))}
       </div>
       <div id="evx-resultados-catalogo" className="evx-resultados-catalogo" aria-live="polite">
@@ -430,12 +430,12 @@ export function Catalogo({ seleccion, agregar, agregarCombo, idPlantilla, setIdP
           {filtrados.map((s) => (
             <article className="cl-servicio-card" key={s.idServicio}>
               <div className="cl-servicio-img">
-                {s.imagenUrl ? <img src={urlImagen(s.imagenUrl)} alt={s.nombre} loading="lazy" /> : <span>🎉</span>}
+                {s.imagenUrl ? <img src={urlImagen(s.imagenUrl)} alt={capitalizarNombre(s.nombre)} loading="lazy" /> : <span>🎉</span>}
                 <button type="button" className="cl-corazon" aria-label="Favorito" aria-pressed={favoritos.includes(s.idServicio)} onClick={() => alternarFav(s.idServicio)}>
                   <Heart size={15} fill={favoritos.includes(s.idServicio) ? "currentColor" : "none"} />
                 </button>
               </div>
-              <h4>{s.nombre}</h4>
+              <h4>{capitalizarNombre(s.nombre)}</h4>
               <small className="cl-prov">{s.proveedor}</small>
               {s.ciudad && <small className="cl-ciudad"><MapPin size={13} /> {s.ciudad}{s.departamento ? `, ${s.departamento}` : ""}</small>}
               {s.calificacion ? <span className="cl-estrella"><Star size={13} fill="currentColor" /> {Number(s.calificacion).toFixed(1)} ({s.resenas} {Number(s.resenas) === 1 ? "reseña" : "reseñas"})</span> : <span className="cl-estrella sin">Sin reseñas</span>}
@@ -481,7 +481,7 @@ function DetalleServicio({ s, volver, agregar, yaEsta }) {
       <button type="button" className="cl-volver" onClick={volver}><ArrowLeft size={18} /> Detalle del servicio</button>
       <div className="cl-detalle">
         <div>
-          <div className="cl-detalle-img">{foto ? <img src={urlImagen(foto)} alt={s.nombre} /> : <span>🎉</span>}</div>
+          <div className="cl-detalle-img">{foto ? <img src={urlImagen(foto)} alt={capitalizarNombre(s.nombre)} /> : <span>🎉</span>}</div>
           {fotos.length > 1 && (
             <div className="cl-miniaturas">{fotos.slice(0, 5).map((f) => (
               <button type="button" key={f} onClick={() => setFoto(f)} className={f === foto ? "activo" : ""}><img src={urlImagen(f)} alt="" /></button>
@@ -494,7 +494,7 @@ function DetalleServicio({ s, volver, agregar, yaEsta }) {
           )}
         </div>
         <div className="cl-detalle-info">
-          <h2>{s.nombre}</h2>
+          <h2>{capitalizarNombre(s.nombre)}</h2>
           <p className="cl-prox"><CalendarDays size={13} /> {s.proximaFecha ? `Próxima fecha libre: ${fecha(s.proximaFecha)}` : "Sin fechas publicadas"}</p>
           <p className="cl-prov">{s.proveedor} {s.calificacion ? <span className="cl-estrella"><Star size={13} fill="currentColor" /> {Number(s.calificacion).toFixed(1)} ({s.resenas} {Number(s.resenas) === 1 ? "reseña" : "reseñas"})</span> : null}</p>
           <p className="cl-precio-grande">Desde <b>{moneda(s.precio)}</b></p>
@@ -611,7 +611,7 @@ export function Seleccion({ seleccion, cambiarCantidad, quitar, vaciar, irA, idP
             {seleccion.map((s) => (
               <div className="cl-sel-fila" key={s.idServicio}>
                 <div className="cl-mini">{s.imagenUrl ? <img src={urlImagen(s.imagenUrl)} alt="" /> : "🎉"}</div>
-                <div className="cl-sel-nombre"><strong>{s.nombre}</strong><small>{s.proveedor}</small>{problemas[s.idServicio] && <small className="cl-no-disp">{problemas[s.idServicio]}</small>}{s.idCombo && <small className="cl-etiqueta-combo">Combo «{s.nombreCombo}»{Number(s.descuentoPct) > 0 ? ` (-${Number(s.descuentoPct)}%)` : ""}</small>}</div>
+                <div className="cl-sel-nombre"><strong>{capitalizarNombre(s.nombre)}</strong><small>{s.proveedor}</small>{problemas[s.idServicio] && <small className="cl-no-disp">{problemas[s.idServicio]}</small>}{s.idCombo && <small className="cl-etiqueta-combo">Combo «{s.nombreCombo}»{Number(s.descuentoPct) > 0 ? ` (-${Number(s.descuentoPct)}%)` : ""}</small>}</div>
                 <strong className="cl-sel-precio">{moneda(precioDe(s) * cantidadDe(s))}</strong>
                 {s.tipoCobro && s.tipoCobro !== "EVENTO" ? (
                   <div className="cl-cant-bloque">
@@ -990,3 +990,10 @@ export function Facturas() {
     </section>
   );
 }
+
+function capitalizarNombre(valor) {
+    if (typeof valor !== "string") return valor;
+    const texto = valor.trim();
+    return texto.charAt(0).toLocaleUpperCase("es-CO") + texto.slice(1);
+}
+
